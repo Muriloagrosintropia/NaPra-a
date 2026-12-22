@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase-browser";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 
 type Anunciante = {
@@ -24,6 +24,79 @@ function Estrelas({ nota }: { nota: number }) {
         </span>
       ))}
     </span>
+  );
+}
+
+function CarrosselDestaques({
+  destaques,
+  CardLoja,
+}: {
+  destaques: Anunciante[];
+  CardLoja: React.ComponentType<{ loja: Anunciante; destaque?: boolean }>;
+}) {
+  const [atual, setAtual] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const ir = useCallback(
+    (idx: number) => {
+      const next = ((idx % destaques.length) + destaques.length) % destaques.length;
+      setAtual(next);
+      scrollRef.current?.children[next]?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    },
+    [destaques.length]
+  );
+
+  useEffect(() => {
+    if (destaques.length <= 1) return;
+    timerRef.current = setInterval(() => ir(atual + 1), 20000);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [atual, destaques.length, ir]);
+
+  function handleScroll() {
+    if (!scrollRef.current) return;
+    const container = scrollRef.current;
+    const cardWidth = container.children[0]?.clientWidth ?? 1;
+    const idx = Math.round(container.scrollLeft / cardWidth);
+    if (idx !== atual) setAtual(idx);
+  }
+
+  return (
+    <div className="space-y-3">
+      <h2 className="text-sm font-semibold text-amber-700 uppercase tracking-wide">
+        Parceiros em destaque
+      </h2>
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4"
+      >
+        {destaques.map((loja) => (
+          <div key={loja.id} className="snap-center shrink-0 w-full">
+            <CardLoja loja={loja} destaque />
+          </div>
+        ))}
+      </div>
+      {destaques.length > 1 && (
+        <div className="flex justify-center gap-2">
+          {destaques.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => ir(i)}
+              className={`w-2 h-2 rounded-full transition ${
+                i === atual ? "bg-amber-500" : "bg-gray-300"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -130,16 +203,9 @@ export default function LojasPage() {
         </svg>
       </div>
 
-      {/* Destaques */}
+      {/* Destaques — carrossel */}
       {destaques.length > 0 && !categoriaAtiva && (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-amber-700 uppercase tracking-wide">
-            Parceiros em destaque
-          </h2>
-          {destaques.map((loja) => (
-            <CardLoja key={loja.id} loja={loja} destaque />
-          ))}
-        </div>
+        <CarrosselDestaques destaques={destaques} CardLoja={CardLoja} />
       )}
 
       {/* Filtro de categorias */}
