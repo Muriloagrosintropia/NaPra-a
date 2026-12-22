@@ -25,6 +25,7 @@ type Produto = {
   nome: string;
   descricao: string | null;
   preco: number | null;
+  percentual_desconto: number | null;
   foto_url: string | null;
 };
 
@@ -145,14 +146,9 @@ export default function LojaContent({ id }: { id: string }) {
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         {/* Perfil da loja */}
         <div className="bg-white rounded-xl border p-6 space-y-4">
-          <div className="flex items-start justify-between">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-gray-900">{loja.nome}</h1>
-              <p className="text-sm text-gray-500">{loja.categoria}</p>
-            </div>
-            <span className="bg-green-100 text-green-800 text-lg font-bold px-4 py-2 rounded-full shrink-0">
-              {loja.percentual_desconto}% OFF
-            </span>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{loja.nome}</h1>
+            <p className="text-sm text-gray-500">{loja.categoria}</p>
           </div>
 
           {loja.descricao && <p className="text-gray-700">{loja.descricao}</p>}
@@ -226,16 +222,23 @@ export default function LojaContent({ id }: { id: string }) {
                   <div className="space-y-1 min-w-0">
                     <p className="font-medium text-gray-900">{p.nome}</p>
                     {p.descricao && <p className="text-sm text-gray-500 line-clamp-2">{p.descricao}</p>}
-                    {p.preco != null && (
-                      <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      {p.preco != null && (
                         <p className="text-sm font-medium text-gray-900">
                           R$ {formatarPreco(p.preco)}
                         </p>
+                      )}
+                      {(p.percentual_desconto ?? loja.percentual_desconto) > 0 && (
+                        <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded-full">
+                          {p.percentual_desconto ?? loja.percentual_desconto}% OFF
+                        </span>
+                      )}
+                      {p.preco != null && (p.percentual_desconto ?? loja.percentual_desconto) > 0 && (
                         <p className="text-xs text-green-600 font-medium">
-                          com cupom: R$ {formatarPreco(p.preco * (1 - loja.percentual_desconto / 100))}
+                          com cupom: R$ {formatarPreco(p.preco * (1 - (p.percentual_desconto ?? loja.percentual_desconto) / 100))}
                         </p>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                   {logado ? (
                     <button
