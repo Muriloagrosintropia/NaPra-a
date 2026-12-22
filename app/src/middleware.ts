@@ -41,10 +41,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Autenticado: sai do /login, vai para lojas
+  // Autenticado: sai do /login — anunciante vai pro painel, cliente vai pras lojas
   if (user && path === "/login") {
+    const { data: anunciante } = await supabase
+      .from("anunciante")
+      .select("id")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+
     const url = request.nextUrl.clone();
-    url.pathname = "/lojas";
+    url.pathname = anunciante ? "/painel" : "/lojas";
     return NextResponse.redirect(url);
   }
 
