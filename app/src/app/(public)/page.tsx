@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase-browser";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -14,6 +14,7 @@ type Anunciante = {
   percentual_desconto: number;
   nota_media: number;
   total_avaliacoes: number;
+  destaque: boolean;
   comunidade: { nome: string; cidade: string };
 };
 
@@ -29,15 +30,56 @@ function Estrelas({ nota }: { nota: number }) {
   );
 }
 
+function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) {
+  return (
+    <Link
+      href={`/loja/${loja.id}`}
+      className={`bg-white rounded-xl border hover:shadow-md transition p-5 space-y-3 block relative ${
+        destaque ? "border-amber-300 ring-1 ring-amber-200" : ""
+      }`}
+    >
+      {destaque && (
+        <span className="absolute -top-2.5 left-4 bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+          Destaque
+        </span>
+      )}
+      <div className="flex items-start justify-between">
+        <div>
+          <h3 className="font-semibold text-gray-900">{loja.nome}</h3>
+          <p className="text-sm text-gray-500">{loja.categoria}</p>
+        </div>
+        <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
+          {loja.percentual_desconto}% OFF
+        </span>
+      </div>
+      {loja.descricao && (
+        <p className="text-sm text-gray-600 line-clamp-2">{loja.descricao}</p>
+      )}
+      <div className="flex items-center gap-2 text-sm text-gray-500">
+        {loja.total_avaliacoes > 0 ? (
+          <>
+            <Estrelas nota={loja.nota_media} />
+            <span>{loja.nota_media}</span>
+            <span>({loja.total_avaliacoes})</span>
+          </>
+        ) : (
+          <span>Sem avaliações ainda</span>
+        )}
+      </div>
+    </Link>
+  );
+}
+
 export default function LandingPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
   const [loading, setLoading] = useState(true);
+  const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
     supabase
       .from("anunciante")
-      .select("id, nome, categoria, descricao, logo_url, percentual_desconto, nota_media, total_avaliacoes, comunidade(nome, cidade)")
+      .select("id, nome, categoria, descricao, logo_url, percentual_desconto, nota_media, total_avaliacoes, destaque, comunidade(nome, cidade)")
       .eq("ativo", true)
       .order("nota_media", { ascending: false })
       .then(({ data }) => {
@@ -46,9 +88,27 @@ export default function LandingPage() {
       });
   }, []);
 
+  const categorias = useMemo(() => {
+    const cats = [...new Set(lojas.map((l) => l.categoria))];
+    cats.sort((a, b) => a.localeCompare(b, "pt-BR"));
+    return cats;
+  }, [lojas]);
+
+  const destaques = useMemo(
+    () => lojas.filter((l) => l.destaque),
+    [lojas]
+  );
+
+  const lojasFiltradas = useMemo(
+    () =>
+      categoriaAtiva
+        ? lojas.filter((l) => l.categoria === categoriaAtiva)
+        : lojas,
+    [lojas, categoriaAtiva]
+  );
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <Image src="/logo.svg" alt="NaPraça" width={160} height={40} priority />
@@ -61,7 +121,6 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero */}
       <section className="bg-gradient-to-b from-green-600 to-green-700 text-white py-16 px-4">
         <div className="max-w-2xl mx-auto text-center space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
@@ -80,7 +139,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Como funciona */}
       <section className="max-w-3xl mx-auto px-4 py-12">
         <h2 className="text-xl font-bold text-gray-900 text-center mb-8">Como funciona</h2>
         <div className="grid sm:grid-cols-3 gap-6 text-center">
@@ -102,56 +160,70 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Lojas */}
+      {/* Destaques */}
+      {destaques.length > 0 && (
+        <section className="max-w-3xl mx-auto px-4 pb-8">
+          <h2 className="text-xl font-bold text-gray-900 text-center mb-6">
+            Parceiros em destaque
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {destaques.map((loja) => (
+              <CardLoja key={loja.id} loja={loja} destaque />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Categorias + Lojas */}
       <section className="max-w-3xl mx-auto px-4 pb-16">
-        <h2 className="text-xl font-bold text-gray-900 text-center mb-6">
+        <h2 className="text-xl font-bold text-gray-900 text-center mb-4">
           Conheça os parceiros
         </h2>
+
+        {/* Filtro de categorias */}
+        {categorias.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-4 mb-4 -mx-4 px-4 scrollbar-hide">
+            <button
+              onClick={() => setCategoriaAtiva(null)}
+              className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition ${
+                categoriaAtiva === null
+                  ? "bg-green-600 text-white"
+                  : "bg-white text-gray-600 border hover:bg-gray-50"
+              }`}
+            >
+              Todas
+            </button>
+            {categorias.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategoriaAtiva(cat === categoriaAtiva ? null : cat)}
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition ${
+                  categoriaAtiva === cat
+                    ? "bg-green-600 text-white"
+                    : "bg-white text-gray-600 border hover:bg-gray-50"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         {loading ? (
           <div className="flex justify-center py-10">
             <div className="animate-spin h-6 w-6 border-2 border-green-600 border-t-transparent rounded-full" />
           </div>
-        ) : lojas.length === 0 ? (
-          <p className="text-gray-500 text-center">Nenhum parceiro cadastrado ainda</p>
+        ) : lojasFiltradas.length === 0 ? (
+          <p className="text-gray-500 text-center">Nenhum parceiro nesta categoria</p>
         ) : (
           <div className="grid sm:grid-cols-2 gap-4">
-            {lojas.map((loja) => (
-              <Link
-                key={loja.id}
-                href={`/loja/${loja.id}`}
-                className="bg-white rounded-xl border hover:shadow-md transition p-5 space-y-3 block"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{loja.nome}</h3>
-                    <p className="text-sm text-gray-500">{loja.categoria}</p>
-                  </div>
-                  <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
-                    {loja.percentual_desconto}% OFF
-                  </span>
-                </div>
-                {loja.descricao && (
-                  <p className="text-sm text-gray-600 line-clamp-2">{loja.descricao}</p>
-                )}
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  {loja.total_avaliacoes > 0 ? (
-                    <>
-                      <Estrelas nota={loja.nota_media} />
-                      <span>{loja.nota_media}</span>
-                      <span>({loja.total_avaliacoes})</span>
-                    </>
-                  ) : (
-                    <span>Sem avaliações ainda</span>
-                  )}
-                </div>
-              </Link>
+            {lojasFiltradas.map((loja) => (
+              <CardLoja key={loja.id} loja={loja} />
             ))}
           </div>
         )}
       </section>
 
-      {/* Footer */}
       <footer className="bg-stone-800 text-stone-400 text-sm py-8 px-4 text-center">
         <p>NaPraça · Cupons da sua comunidade</p>
         <p className="mt-1">Serra Grande, Uruçuca-BA</p>
