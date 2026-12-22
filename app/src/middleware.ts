@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Páginas públicas: landing, perfil de loja, login, cadastro
-  const isPublic = path === "/" || path.startsWith("/loja/") || path === "/login" || path === "/cadastro";
+  const isPublic = path === "/" || path.startsWith("/loja/") || path === "/login" || path === "/cadastro" || path.startsWith("/anunciar");
 
   // Não autenticado: só acessa páginas públicas
   if (!user && !isPublic) {

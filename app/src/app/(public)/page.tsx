@@ -224,6 +224,20 @@ export default function LandingPage() {
         )}
       </section>
 
+      {/* CTA Anunciante */}
+      <section className="bg-stone-100 py-10 px-4">
+        <div className="max-w-2xl mx-auto text-center space-y-3">
+          <h2 className="text-lg font-bold text-gray-900">Tem um negócio em Serra Grande?</h2>
+          <p className="text-sm text-gray-600">Traga seu estabelecimento para o NaPraça e conecte-se com a comunidade local.</p>
+          <Link
+            href="/anunciar"
+            className="inline-block px-8 py-3 bg-stone-800 text-white font-bold rounded-lg hover:bg-stone-900 transition"
+          >
+            Quero anunciar
+          </Link>
+        </div>
+      </section>
+
       <footer className="bg-stone-800 text-stone-400 text-sm py-8 px-4 text-center">
         <p>NaPraça · Cupons da sua comunidade</p>
         <p className="mt-1">Serra Grande, Uruçuca-BA</p>
