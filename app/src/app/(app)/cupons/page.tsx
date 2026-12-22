@@ -10,6 +10,8 @@ type CupomComLoja = {
   mes_ref: string;
   percentual_desconto: number;
   emitido_em: string | null;
+  produto_nome: string | null;
+  produto_preco: number | null;
   anunciante: { nome: string };
 };
 
@@ -28,6 +30,10 @@ function tempoRestante(emitidoEm: string): { texto: string; expirado: boolean } 
   return { texto: `${h}h${m.toString().padStart(2, "0")}min restantes`, expirado: false };
 }
 
+function formatarPreco(preco: number) {
+  return preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+}
+
 export default function CuponsPage() {
   const [cupons, setCupons] = useState<CupomComLoja[]>([]);
   const [, setTick] = useState(0);
@@ -36,7 +42,7 @@ export default function CuponsPage() {
   useEffect(() => {
     supabase
       .from("cupom")
-      .select("id, codigo, status, mes_ref, percentual_desconto, emitido_em, anunciante(nome)")
+      .select("id, codigo, status, mes_ref, percentual_desconto, emitido_em, produto_nome, produto_preco, anunciante(nome)")
       .order("criado_em", { ascending: false })
       .then(({ data }) => {
         if (data) setCupons(data as unknown as CupomComLoja[]);
@@ -79,6 +85,21 @@ export default function CuponsPage() {
                     {st.text}
                   </span>
                 </div>
+
+                {c.produto_nome && (
+                  <div className="bg-gray-50 rounded-lg px-3 py-2">
+                    <p className="text-sm font-medium text-gray-800">{c.produto_nome}</p>
+                    {c.produto_preco != null && (
+                      <div className="flex items-baseline gap-2 mt-0.5">
+                        <p className="text-sm text-gray-500">R$ {formatarPreco(c.produto_preco)}</p>
+                        <p className="text-sm font-medium text-green-600">
+                          com cupom: R$ {formatarPreco(c.produto_preco * (1 - c.percentual_desconto / 100))}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-lg tracking-widest text-gray-700">
                     {c.codigo}

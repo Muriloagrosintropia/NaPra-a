@@ -46,15 +46,28 @@ function Estrelas({ nota }: { nota: number }) {
   );
 }
 
+function formatarPreco(preco: number) {
+  return preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+}
+
 export default function LojaContent({ id }: { id: string }) {
   const [loja, setLoja] = useState<Loja | null>(null);
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [avaliacoes, setAvaliacoes] = useState<Avaliacao[]>([]);
   const [loading, setLoading] = useState(true);
+  const [logado, setLogado] = useState(false);
+  const [emitindo, setEmitindo] = useState<string | null>(null);
+  const [cupomGerado, setCupomGerado] = useState<{ codigo: string; produto_nome: string; produto_preco: number; percentual_desconto: number } | null>(null);
+  const [erro, setErro] = useState("");
   const supabase = createClient();
 
   useEffect(() => {
     if (!id) return;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) setLogado(true);
+    });
+
     Promise.all([
       supabase.from("anunciante").select("*").eq("id", id).eq("ativo", true).single(),
       supabase.from("anunciante_produto").select("*").eq("anunciante_id", id).eq("ativo", true).order("nome"),
@@ -66,6 +79,32 @@ export default function LojaContent({ id }: { id: string }) {
       setLoading(false);
     });
   }, [id]);
+
+  async function gerarCupom(produto: Produto) {
+    if (!loja) return;
+    setEmitindo(produto.id);
+    setErro("");
+    setCupomGerado(null);
+
+    const { data, error } = await supabase.rpc("emitir_cupom", {
+      p_anunciante_id: loja.id,
+      p_produto_id: produto.id,
+    });
+
+    if (error) {
+      setErro(error.message);
+      setEmitindo(null);
+      return;
+    }
+
+    setCupomGerado({
+      codigo: data.codigo,
+      produto_nome: produto.nome,
+      produto_preco: produto.preco ?? 0,
+      percentual_desconto: data.percentual_desconto,
+    });
+    setEmitindo(null);
+  }
 
   if (loading) {
     return (
@@ -88,16 +127,19 @@ export default function LojaContent({ id }: { id: string }) {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/">
+          <Link href={logado ? "/lojas" : "/"}>
             <Image src="/logo.svg" alt="NaPraça" width={130} height={35} />
           </Link>
-          <Link href="/login" className="text-sm text-green-600 font-medium hover:underline">
-            Entrar
-          </Link>
+          {!logado && (
+            <Link href="/login" className="text-sm text-green-600 font-medium hover:underline">
+              Entrar
+            </Link>
+          )}
         </div>
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-8">
+        {/* Perfil da loja */}
         <div className="bg-white rounded-xl border p-6 space-y-4">
           <div className="flex items-start justify-between">
             <div className="space-y-1">
@@ -140,27 +182,72 @@ export default function LojaContent({ id }: { id: string }) {
               </span>
             </div>
           )}
-
-          <Link
-            href="/login"
-            className="inline-block px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition"
-          >
-            Quero meu cupom de {loja.percentual_desconto}%
-          </Link>
         </div>
 
+        {/* Erros */}
+        {erro && (
+          <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">{erro}</div>
+        )}
+
+        {/* Cupom gerado */}
+        {cupomGerado && (
+          <div className="bg-green-50 border border-green-200 rounded-xl p-6 text-center space-y-3">
+            <p className="text-sm text-green-700 font-medium">Cupom gerado para:</p>
+            <p className="font-semibold text-gray-900">{cupomGerado.produto_nome}</p>
+            <p className="text-sm text-gray-600">
+              R$ {formatarPreco(cupomGerado.produto_preco)} com {cupomGerado.percentual_desconto}% de desconto
+            </p>
+            <p className="text-3xl font-mono font-bold text-green-900 tracking-widest">
+              {cupomGerado.codigo}
+            </p>
+            <p className="text-xs text-gray-400">
+              Vá até a loja e use a aba &quot;Resgatar&quot; para validar com este código
+            </p>
+            <button
+              onClick={() => setCupomGerado(null)}
+              className="text-xs text-gray-400 hover:text-gray-600"
+            >
+              Fechar
+            </button>
+          </div>
+        )}
+
+        {/* Produtos com botão de cupom */}
         {produtos.length > 0 && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-gray-900">Produtos e serviços</h2>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
               {produtos.map((p) => (
-                <div key={p.id} className="bg-white rounded-lg border p-4 space-y-1">
-                  <p className="font-medium text-gray-900">{p.nome}</p>
-                  {p.descricao && <p className="text-sm text-gray-500">{p.descricao}</p>}
-                  {p.preco && (
-                    <p className="text-sm font-medium text-green-700">
-                      R$ {p.preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
-                    </p>
+                <div key={p.id} className="bg-white rounded-lg border p-4 flex items-center justify-between gap-4">
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-medium text-gray-900">{p.nome}</p>
+                    {p.descricao && <p className="text-sm text-gray-500 line-clamp-2">{p.descricao}</p>}
+                    {p.preco != null && (
+                      <div className="flex items-baseline gap-2">
+                        <p className="text-sm font-medium text-gray-900">
+                          R$ {formatarPreco(p.preco)}
+                        </p>
+                        <p className="text-xs text-green-600 font-medium">
+                          com cupom: R$ {formatarPreco(p.preco * (1 - loja.percentual_desconto / 100))}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  {logado ? (
+                    <button
+                      onClick={() => gerarCupom(p)}
+                      disabled={emitindo === p.id}
+                      className="shrink-0 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition"
+                    >
+                      {emitindo === p.id ? "..." : "Gerar cupom"}
+                    </button>
+                  ) : (
+                    <Link
+                      href="/login"
+                      className="shrink-0 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition"
+                    >
+                      Gerar cupom
+                    </Link>
                   )}
                 </div>
               ))}
@@ -168,6 +255,7 @@ export default function LojaContent({ id }: { id: string }) {
           </div>
         )}
 
+        {/* Avaliações */}
         {avaliacoes.length > 0 && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-gray-900">Avaliações</h2>

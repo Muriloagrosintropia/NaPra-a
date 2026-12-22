@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase-browser";
 import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 
 type Anunciante = {
   id: string;
@@ -12,14 +13,6 @@ type Anunciante = {
   nota_media: number;
   total_avaliacoes: number;
   destaque: boolean;
-};
-
-type Cupom = {
-  id: string;
-  codigo: string;
-  percentual_desconto: number;
-  status: string;
-  emitido_em: string;
 };
 
 function Estrelas({ nota }: { nota: number }) {
@@ -34,21 +27,8 @@ function Estrelas({ nota }: { nota: number }) {
   );
 }
 
-function tempoRestante(emitidoEm: string): string {
-  const expira = new Date(emitidoEm).getTime() + 72 * 60 * 60 * 1000;
-  const agora = Date.now();
-  const diff = expira - agora;
-  if (diff <= 0) return "Expirado";
-  const h = Math.floor(diff / (1000 * 60 * 60));
-  const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  return `${h}h${m.toString().padStart(2, "0")}min restantes`;
-}
-
 export default function LojasPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
-  const [emitindo, setEmitindo] = useState<string | null>(null);
-  const [cupomGerado, setCupomGerado] = useState<Cupom | null>(null);
-  const [erro, setErro] = useState("");
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const supabase = createClient();
 
@@ -82,29 +62,11 @@ export default function LojasPage() {
     [lojas, categoriaAtiva]
   );
 
-  async function emitir(lojaId: string) {
-    setEmitindo(lojaId);
-    setErro("");
-    setCupomGerado(null);
-
-    const { data, error } = await supabase.rpc("emitir_cupom", {
-      p_anunciante_id: lojaId,
-    });
-
-    if (error) {
-      setErro(error.message);
-      setEmitindo(null);
-      return;
-    }
-
-    setCupomGerado(data);
-    setEmitindo(null);
-  }
-
   function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) {
     return (
-      <div
-        className={`bg-white rounded-xl border p-4 space-y-3 relative ${
+      <Link
+        href={`/loja/${loja.id}`}
+        className={`bg-white rounded-xl border p-4 space-y-3 block hover:shadow-md transition relative ${
           destaque ? "border-amber-300 ring-1 ring-amber-200" : ""
         }`}
       >
@@ -118,13 +80,9 @@ export default function LojasPage() {
             <p className="font-semibold text-gray-900">{loja.nome}</p>
             <p className="text-sm text-gray-500">{loja.categoria}</p>
           </div>
-          <button
-            onClick={() => emitir(loja.id)}
-            disabled={emitindo === loja.id}
-            className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition shrink-0"
-          >
-            {emitindo === loja.id ? "..." : `${loja.percentual_desconto}% OFF`}
-          </button>
+          <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
+            {loja.percentual_desconto}% OFF
+          </span>
         </div>
         {loja.descricao && (
           <p className="text-sm text-gray-600 line-clamp-2">{loja.descricao}</p>
@@ -140,43 +98,13 @@ export default function LojasPage() {
             <span className="text-gray-400">Sem avaliações ainda</span>
           )}
         </div>
-      </div>
+      </Link>
     );
   }
 
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-bold text-gray-900">Lojas da comunidade</h1>
-
-      {erro && (
-        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm">
-          {erro}
-        </div>
-      )}
-
-      {cupomGerado && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-5 text-center space-y-3">
-          <p className="text-sm text-green-700 font-medium">Cupom gerado!</p>
-          <p className="text-2xl font-mono font-bold text-green-900 tracking-widest">
-            {cupomGerado.codigo}
-          </p>
-          <p className="text-sm text-green-600">
-            {cupomGerado.percentual_desconto}% de desconto
-          </p>
-          <p className="text-xs text-amber-600 font-medium">
-            ⏰ {tempoRestante(cupomGerado.emitido_em)}
-          </p>
-          <p className="text-xs text-gray-400">
-            Vá até a loja e use a aba &quot;Resgatar&quot; para validar
-          </p>
-          <button
-            onClick={() => setCupomGerado(null)}
-            className="text-xs text-gray-400 hover:text-gray-600"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
 
       {/* Destaques */}
       {destaques.length > 0 && !categoriaAtiva && (
