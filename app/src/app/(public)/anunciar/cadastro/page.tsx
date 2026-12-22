@@ -198,7 +198,7 @@ export default function CadastroAnunciantePage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Seu e-mail"
-              className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               required
             />
             <input
@@ -207,7 +207,7 @@ export default function CadastroAnunciantePage() {
               onChange={(e) => setSenha(e.target.value)}
               placeholder="Sua senha (mínimo 6 caracteres)"
               minLength={6}
-              className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               required
             />
             <button
@@ -234,7 +234,7 @@ export default function CadastroAnunciantePage() {
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
                 placeholder="Ex: Restaurante Pé na Areia"
-                className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 required
               />
             </div>
@@ -244,7 +244,7 @@ export default function CadastroAnunciantePage() {
               <select
                 value={categoria}
                 onChange={(e) => setCategoria(e.target.value)}
-                className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 required
               >
                 <option value="">Selecione uma categoria</option>
@@ -260,7 +260,7 @@ export default function CadastroAnunciantePage() {
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
                 placeholder="Descreva seu negócio, o que você oferece e o que torna seu estabelecimento especial"
-                className="w-full border rounded-lg p-3 text-sm resize-none h-24 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 resize-none h-24 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 required
               />
             </div>
@@ -273,7 +273,7 @@ export default function CadastroAnunciantePage() {
                   value={telefone}
                   onChange={(e) => setTelefone(e.target.value)}
                   placeholder="(73) 99999-0000"
-                  className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
               <div className="space-y-1">
@@ -283,7 +283,7 @@ export default function CadastroAnunciantePage() {
                   value={instagram}
                   onChange={(e) => setInstagram(e.target.value)}
                   placeholder="@seunegocio"
-                  className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export default function CadastroAnunciantePage() {
                 value={endereco}
                 onChange={(e) => setEndereco(e.target.value)}
                 placeholder="Rua, bairro, Serra Grande - BA"
-                className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
 
