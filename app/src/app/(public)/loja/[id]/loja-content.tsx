@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase-browser";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Nav } from "@/components/nav";
 
 type Loja = {
   id: string;
@@ -125,18 +126,21 @@ export default function LojaContent({ id }: { id: string }) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href={logado ? "/lojas" : "/"}>
-            <Image src="/logo.svg" alt="NaPraça" width={130} height={35} />
-          </Link>
-          {!logado && (
+      {logado ? (
+        <Nav />
+      ) : (
+        <header className="bg-white border-b">
+          <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-3">
+              <span className="text-gray-400 text-lg">←</span>
+              <Image src="/logo.svg" alt="NaPraça" width={130} height={35} />
+            </Link>
             <Link href="/login" className="text-sm text-green-600 font-medium hover:underline">
               Entrar
             </Link>
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
 
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-8">
         {/* Perfil da loja */}
