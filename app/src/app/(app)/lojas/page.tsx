@@ -29,6 +29,7 @@ function Estrelas({ nota }: { nota: number }) {
 
 export default function LojasPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
+  const [busca, setBusca] = useState("");
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const supabase = createClient();
 
@@ -54,13 +55,22 @@ export default function LojasPage() {
     [lojas]
   );
 
-  const lojasFiltradas = useMemo(
-    () =>
-      categoriaAtiva
-        ? lojas.filter((l) => l.categoria === categoriaAtiva)
-        : lojas,
-    [lojas, categoriaAtiva]
-  );
+  const lojasFiltradas = useMemo(() => {
+    let resultado = lojas;
+    if (categoriaAtiva) {
+      resultado = resultado.filter((l) => l.categoria === categoriaAtiva);
+    }
+    if (busca.trim()) {
+      const termo = busca.trim().toLowerCase();
+      resultado = resultado.filter(
+        (l) =>
+          l.nome.toLowerCase().includes(termo) ||
+          l.categoria.toLowerCase().includes(termo) ||
+          (l.descricao && l.descricao.toLowerCase().includes(termo))
+      );
+    }
+    return resultado;
+  }, [lojas, categoriaAtiva, busca]);
 
   function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) {
     return (
@@ -105,6 +115,20 @@ export default function LojasPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-bold text-gray-900">Lojas da comunidade</h1>
+
+      {/* Busca */}
+      <div className="relative">
+        <input
+          type="text"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar por nome, categoria ou descrição..."
+          className="w-full border rounded-xl p-3 pl-10 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+        />
+        <svg className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
 
       {/* Destaques */}
       {destaques.length > 0 && !categoriaAtiva && (

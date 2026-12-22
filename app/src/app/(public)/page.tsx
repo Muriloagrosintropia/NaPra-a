@@ -73,6 +73,7 @@ function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) 
 export default function LandingPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busca, setBusca] = useState("");
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const supabase = createClient();
 
@@ -99,13 +100,22 @@ export default function LandingPage() {
     [lojas]
   );
 
-  const lojasFiltradas = useMemo(
-    () =>
-      categoriaAtiva
-        ? lojas.filter((l) => l.categoria === categoriaAtiva)
-        : lojas,
-    [lojas, categoriaAtiva]
-  );
+  const lojasFiltradas = useMemo(() => {
+    let resultado = lojas;
+    if (categoriaAtiva) {
+      resultado = resultado.filter((l) => l.categoria === categoriaAtiva);
+    }
+    if (busca.trim()) {
+      const termo = busca.trim().toLowerCase();
+      resultado = resultado.filter(
+        (l) =>
+          l.nome.toLowerCase().includes(termo) ||
+          l.categoria.toLowerCase().includes(termo) ||
+          (l.descricao && l.descricao.toLowerCase().includes(termo))
+      );
+    }
+    return resultado;
+  }, [lojas, categoriaAtiva, busca]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -187,6 +197,20 @@ export default function LandingPage() {
         <h2 className="text-xl font-bold text-gray-900 text-center mb-4">
           Conheça os parceiros
         </h2>
+
+        {/* Busca */}
+        <div className="relative mb-4">
+          <input
+            type="text"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome, categoria ou descrição..."
+            className="w-full border rounded-xl p-3 pl-10 text-sm text-gray-900 bg-white focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          />
+          <svg className="absolute left-3 top-3.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
 
         {/* Filtro de categorias */}
         {categorias.length > 1 && (
