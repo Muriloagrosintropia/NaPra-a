@@ -112,12 +112,20 @@ export default function LandingPage() {
       <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <Image src="/logo.svg" alt="NaPraça" width={160} height={40} priority />
-          <Link
-            href="/login"
-            className="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition"
-          >
-            Entrar
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/anunciar"
+              className="px-4 py-2 text-stone-700 text-sm font-medium hover:text-green-700 transition"
+            >
+              Quero anunciar
+            </Link>
+            <Link
+              href="/login"
+              className="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition"
+            >
+              Entrar
+            </Link>
+          </div>
         </div>
       </header>
 
