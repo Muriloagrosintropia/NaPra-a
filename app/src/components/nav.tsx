@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 
@@ -24,7 +25,9 @@ export function Nav() {
   return (
     <nav className="bg-white border-b sticky top-0 z-10">
       <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-14">
-        <span className="font-bold text-green-700">NaPra</span>
+        <Link href="/">
+          <Image src="/logo.svg" alt="NaPraça" width={120} height={30} />
+        </Link>
         <div className="flex items-center gap-4 text-sm">
           {links.map((l) => (
             <Link

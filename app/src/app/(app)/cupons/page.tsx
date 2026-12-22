@@ -9,6 +9,7 @@ type CupomComLoja = {
   status: string;
   mes_ref: string;
   percentual_desconto: number;
+  emitido_em: string | null;
   anunciante: { nome: string };
 };
 
@@ -18,18 +19,33 @@ const statusLabel: Record<string, { text: string; color: string }> = {
   expirado: { text: "Expirado", color: "bg-red-100 text-red-700" },
 };
 
+function tempoRestante(emitidoEm: string): { texto: string; expirado: boolean } {
+  const expira = new Date(emitidoEm).getTime() + 72 * 60 * 60 * 1000;
+  const diff = expira - Date.now();
+  if (diff <= 0) return { texto: "Expirado", expirado: true };
+  const h = Math.floor(diff / (1000 * 60 * 60));
+  const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  return { texto: `${h}h${m.toString().padStart(2, "0")}min restantes`, expirado: false };
+}
+
 export default function CuponsPage() {
   const [cupons, setCupons] = useState<CupomComLoja[]>([]);
+  const [, setTick] = useState(0);
   const supabase = createClient();
 
   useEffect(() => {
     supabase
       .from("cupom")
-      .select("id, codigo, status, mes_ref, percentual_desconto, anunciante(nome)")
+      .select("id, codigo, status, mes_ref, percentual_desconto, emitido_em, anunciante(nome)")
       .order("criado_em", { ascending: false })
       .then(({ data }) => {
         if (data) setCupons(data as unknown as CupomComLoja[]);
       });
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 60_000);
+    return () => clearInterval(interval);
   }, []);
 
   function mesFormatado(ref: string) {
@@ -47,8 +63,12 @@ export default function CuponsPage() {
         <div className="space-y-3">
           {cupons.map((c) => {
             const st = statusLabel[c.status] || statusLabel.ativo;
+            const countdown =
+              c.status === "ativo" && c.emitido_em
+                ? tempoRestante(c.emitido_em)
+                : null;
             return (
-              <div key={c.id} className="bg-white rounded-lg border p-4 space-y-2">
+              <div key={c.id} className="bg-white rounded-xl border p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="font-medium text-gray-900">
                     {c.anunciante?.nome ?? "Loja"}
@@ -67,6 +87,11 @@ export default function CuponsPage() {
                     {c.percentual_desconto}% · {mesFormatado(c.mes_ref)}
                   </p>
                 </div>
+                {countdown && (
+                  <p className={`text-xs font-medium ${countdown.expirado ? "text-red-500" : "text-amber-600"}`}>
+                    ⏰ {countdown.texto}
+                  </p>
+                )}
               </div>
             );
           })}

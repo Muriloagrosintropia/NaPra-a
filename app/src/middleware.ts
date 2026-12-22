@@ -30,14 +30,18 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  // Não autenticado: só pode acessar /login
-  if (!user && path !== "/login") {
+
+  // Páginas públicas: landing, perfil de loja, login, cadastro
+  const isPublic = path === "/" || path.startsWith("/loja/") || path === "/login" || path === "/cadastro";
+
+  // Não autenticado: só acessa páginas públicas
+  if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  // Autenticado: sai do /login, mas /cadastro continua acessível
+  // Autenticado: sai do /login, vai para lojas
   if (user && path === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/lojas";

@@ -1,0 +1,161 @@
+"use client";
+
+import { createClient } from "@/lib/supabase-browser";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+
+type Anunciante = {
+  id: string;
+  nome: string;
+  categoria: string;
+  descricao: string | null;
+  logo_url: string | null;
+  percentual_desconto: number;
+  nota_media: number;
+  total_avaliacoes: number;
+  comunidade: { nome: string; cidade: string };
+};
+
+function Estrelas({ nota }: { nota: number }) {
+  return (
+    <span className="text-sm">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={i <= Math.round(nota) ? "text-yellow-500" : "text-gray-300"}>
+          ★
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export default function LandingPage() {
+  const [lojas, setLojas] = useState<Anunciante[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase
+      .from("anunciante")
+      .select("id, nome, categoria, descricao, logo_url, percentual_desconto, nota_media, total_avaliacoes, comunidade(nome, cidade)")
+      .eq("ativo", true)
+      .order("nota_media", { ascending: false })
+      .then(({ data }) => {
+        if (data) setLojas(data as unknown as Anunciante[]);
+        setLoading(false);
+      });
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b">
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+          <Image src="/logo.svg" alt="NaPraça" width={160} height={40} priority />
+          <Link
+            href="/login"
+            className="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition"
+          >
+            Entrar
+          </Link>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="bg-gradient-to-b from-green-600 to-green-700 text-white py-16 px-4">
+        <div className="max-w-2xl mx-auto text-center space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
+            Descubra os melhores negócios da sua comunidade
+          </h1>
+          <p className="text-green-100 text-lg">
+            Cupons de desconto exclusivos dos comerciantes e profissionais de Serra Grande.
+            Apoie quem está perto de você.
+          </p>
+          <Link
+            href="/login"
+            className="inline-block mt-4 px-8 py-3 bg-white text-green-700 font-bold rounded-lg hover:bg-green-50 transition text-lg"
+          >
+            Quero meus cupons
+          </Link>
+        </div>
+      </section>
+
+      {/* Como funciona */}
+      <section className="max-w-3xl mx-auto px-4 py-12">
+        <h2 className="text-xl font-bold text-gray-900 text-center mb-8">Como funciona</h2>
+        <div className="grid sm:grid-cols-3 gap-6 text-center">
+          <div className="space-y-2">
+            <div className="text-3xl">📱</div>
+            <h3 className="font-semibold text-gray-900">1. Pegue seu cupom</h3>
+            <p className="text-sm text-gray-500">Escolha a loja e gere um cupom de desconto grátis. Um por loja, por mês.</p>
+          </div>
+          <div className="space-y-2">
+            <div className="text-3xl">🛍️</div>
+            <h3 className="font-semibold text-gray-900">2. Vá até a loja</h3>
+            <p className="text-sm text-gray-500">Faça sua compra normalmente. Você tem 72 horas para usar o cupom.</p>
+          </div>
+          <div className="space-y-2">
+            <div className="text-3xl">🎉</div>
+            <h3 className="font-semibold text-gray-900">3. Resgate o desconto</h3>
+            <p className="text-sm text-gray-500">O atendente digita o PIN e você recebe o desconto na hora.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Lojas */}
+      <section className="max-w-3xl mx-auto px-4 pb-16">
+        <h2 className="text-xl font-bold text-gray-900 text-center mb-6">
+          Conheça os parceiros
+        </h2>
+
+        {loading ? (
+          <div className="flex justify-center py-10">
+            <div className="animate-spin h-6 w-6 border-2 border-green-600 border-t-transparent rounded-full" />
+          </div>
+        ) : lojas.length === 0 ? (
+          <p className="text-gray-500 text-center">Nenhum parceiro cadastrado ainda</p>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-4">
+            {lojas.map((loja) => (
+              <Link
+                key={loja.id}
+                href={`/loja/${loja.id}`}
+                className="bg-white rounded-xl border hover:shadow-md transition p-5 space-y-3 block"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-semibold text-gray-900">{loja.nome}</h3>
+                    <p className="text-sm text-gray-500">{loja.categoria}</p>
+                  </div>
+                  <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
+                    {loja.percentual_desconto}% OFF
+                  </span>
+                </div>
+                {loja.descricao && (
+                  <p className="text-sm text-gray-600 line-clamp-2">{loja.descricao}</p>
+                )}
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  {loja.total_avaliacoes > 0 ? (
+                    <>
+                      <Estrelas nota={loja.nota_media} />
+                      <span>{loja.nota_media}</span>
+                      <span>({loja.total_avaliacoes})</span>
+                    </>
+                  ) : (
+                    <span>Sem avaliações ainda</span>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-stone-800 text-stone-400 text-sm py-8 px-4 text-center">
+        <p>NaPraça · Cupons da sua comunidade</p>
+        <p className="mt-1">Serra Grande, Uruçuca-BA</p>
+      </footer>
+    </div>
+  );
+}

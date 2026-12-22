@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "NaPra",
+  title: "NaPraça",
   description: "Cupons da sua comunidade",
 };
 
