@@ -37,7 +37,7 @@ export default function LojasPage() {
       .from("anunciante")
       .select("id, nome, categoria, descricao, percentual_desconto, nota_media, total_avaliacoes, destaque")
       .eq("ativo", true)
-      .order("nome")
+      .order("nota_media", { ascending: false })
       .then(({ data }) => {
         if (data) setLojas(data as Anunciante[]);
       });
