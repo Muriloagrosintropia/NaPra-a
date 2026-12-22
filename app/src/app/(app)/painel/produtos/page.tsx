@@ -1,8 +1,11 @@
 "use client";
 
 import { createClient } from "@/lib/supabase-browser";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+
+type Estabelecimento = { id: string; nome: string };
 
 type Produto = {
   id: string;
@@ -17,9 +20,11 @@ function formatarPreco(v: number) {
   return v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 }
 
-export default function ProdutosPage() {
-  const [produtos, setProdutos] = useState<Produto[]>([]);
+function ProdutosContent() {
+  const searchParams = useSearchParams();
+  const [estabelecimentos, setEstabelecimentos] = useState<Estabelecimento[]>([]);
   const [anuncianteId, setAnuncianteId] = useState<string | null>(null);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [nome, setNome] = useState("");
@@ -32,34 +37,45 @@ export default function ProdutosPage() {
 
   const supabase = createClient();
 
-  async function carregarProdutos() {
-    const { data: anunciante } = await supabase
-      .from("anunciante")
-      .select("id")
-      .eq("auth_user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
-      .single();
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) return;
+      supabase
+        .from("anunciante")
+        .select("id, nome")
+        .eq("auth_user_id", data.user.id)
+        .eq("ativo", true)
+        .order("nome")
+        .then(({ data: lista }) => {
+          if (lista && lista.length > 0) {
+            setEstabelecimentos(lista);
+            const idParam = searchParams.get("id");
+            const inicial = lista.find((e) => e.id === idParam) || lista[0];
+            setAnuncianteId(inicial.id);
+          } else {
+            setLoading(false);
+          }
+        });
+    });
+  }, []);
 
-    if (!anunciante) {
-      setLoading(false);
-      return;
-    }
+  useEffect(() => {
+    if (!anuncianteId) return;
+    carregarProdutos(anuncianteId);
+  }, [anuncianteId]);
 
-    setAnuncianteId(anunciante.id);
-
+  async function carregarProdutos(id: string) {
+    setLoading(true);
     const { data } = await supabase
       .from("anunciante_produto")
       .select("id, nome, descricao, preco, percentual_desconto, ativo")
-      .eq("anunciante_id", anunciante.id)
+      .eq("anunciante_id", id)
       .eq("ativo", true)
       .order("nome");
 
     if (data) setProdutos(data);
     setLoading(false);
   }
-
-  useEffect(() => {
-    carregarProdutos();
-  }, []);
 
   async function handleAdicionar(e: React.FormEvent) {
     e.preventDefault();
@@ -71,6 +87,7 @@ export default function ProdutosPage() {
       p_descricao: descricao || null,
       p_preco: preco ? parseFloat(preco) : null,
       p_percentual_desconto: desconto ? parseInt(desconto) : null,
+      p_anunciante_id: anuncianteId,
     });
 
     if (error) {
@@ -85,7 +102,7 @@ export default function ProdutosPage() {
     setDesconto("");
     setFormAberto(false);
     setAdicionando(false);
-    await carregarProdutos();
+    if (anuncianteId) await carregarProdutos(anuncianteId);
   }
 
   async function removerProduto(produtoId: string) {
@@ -101,7 +118,7 @@ export default function ProdutosPage() {
     );
   }
 
-  if (!anuncianteId) {
+  if (estabelecimentos.length === 0) {
     return (
       <div className="space-y-4 text-center py-10">
         <p className="text-gray-500">Você ainda não tem um estabelecimento cadastrado.</p>
@@ -123,6 +140,19 @@ export default function ProdutosPage() {
           ← Painel
         </Link>
       </div>
+
+      {/* Seletor de estabelecimento */}
+      {estabelecimentos.length > 1 && (
+        <select
+          value={anuncianteId || ""}
+          onChange={(e) => setAnuncianteId(e.target.value)}
+          className="w-full border rounded-xl p-3 text-sm text-gray-900 bg-white font-medium focus:ring-2 focus:ring-green-500 focus:border-transparent"
+        >
+          {estabelecimentos.map((est) => (
+            <option key={est.id} value={est.id}>{est.nome}</option>
+          ))}
+        </select>
+      )}
 
       {/* Botão adicionar */}
       {!formAberto && (
@@ -252,5 +282,17 @@ export default function ProdutosPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProdutosPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex justify-center py-10">
+        <div className="animate-spin h-6 w-6 border-2 border-green-600 border-t-transparent rounded-full" />
+      </div>
+    }>
+      <ProdutosContent />
+    </Suspense>
   );
 }
