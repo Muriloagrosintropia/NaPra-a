@@ -82,12 +82,12 @@ function ProdutosContent() {
     setErro("");
     setAdicionando(true);
 
-    const { error } = await supabase.rpc("adicionar_produto", {
-      p_nome: nome,
-      p_descricao: descricao || null,
-      p_preco: preco ? parseFloat(preco) : null,
-      p_percentual_desconto: desconto ? parseInt(desconto) : null,
-      p_anunciante_id: anuncianteId,
+    const { error } = await supabase.from("anunciante_produto").insert({
+      anunciante_id: anuncianteId,
+      nome,
+      descricao: descricao || null,
+      preco: preco ? parseFloat(preco) : null,
+      percentual_desconto: desconto ? parseInt(desconto) : null,
     });
 
     if (error) {
@@ -106,7 +106,7 @@ function ProdutosContent() {
   }
 
   async function removerProduto(produtoId: string) {
-    await supabase.rpc("remover_produto", { p_produto_id: produtoId });
+    await supabase.from("anunciante_produto").update({ ativo: false }).eq("id", produtoId);
     setProdutos((prev) => prev.filter((p) => p.id !== produtoId));
   }
 
