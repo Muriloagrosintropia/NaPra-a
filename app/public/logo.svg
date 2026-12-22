@@ -1,26 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" fill="none">
-  <!-- Folha/broto estilizado -->
-  <g transform="translate(10, 8)">
-    <!-- Caule -->
-    <path d="M30 65 C30 45, 28 35, 32 20" stroke="#4a2c14" stroke-width="3" stroke-linecap="round" fill="none"/>
-    <!-- Folha esquerda -->
-    <path d="M32 20 C20 18, 10 25, 8 38 C8 38, 18 32, 32 28" fill="#39d353" opacity="0.9"/>
-    <!-- Folha direita -->
-    <path d="M32 20 C44 16, 56 20, 58 34 C58 34, 46 28, 32 26" fill="#2ea043" opacity="0.9"/>
-    <!-- Folha pequena -->
-    <path d="M28 38 C20 36, 16 40, 15 48 C15 48, 22 44, 28 42" fill="#39d353" opacity="0.7"/>
-    <!-- Raiz/terra -->
-    <path d="M20 65 L44 65" stroke="#4a2c14" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M24 65 C22 70, 20 72, 18 74" stroke="#4a2c14" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-    <path d="M32 65 C32 70, 33 73, 34 76" stroke="#4a2c14" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-    <path d="M40 65 C42 69, 44 71, 46 73" stroke="#4a2c14" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-  </g>
-  <!-- NaPra -->
-  <text x="78" y="42" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="38" fill="#1a1a1a" letter-spacing="-1">
-    <tspan fill="#1a1a1a">Na</tspan><tspan fill="#39d353">Pra</tspan>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 60" fill="none">
+  <text x="0" y="44" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="42" letter-spacing="-1">
+    <tspan fill="#1a1a1a">Na</tspan><tspan fill="#39d353">Praça</tspan>
   </text>
-  <!-- Tagline -->
-  <text x="80" y="62" font-family="system-ui, -apple-system, sans-serif" font-weight="400" font-size="13" fill="#4a2c14" letter-spacing="0.5">
+  <text x="2" y="58" font-family="system-ui, -apple-system, sans-serif" font-weight="400" font-size="11" fill="#4a2c14" letter-spacing="0.5">
     cupons da sua comunidade
   </text>
 </svg>
