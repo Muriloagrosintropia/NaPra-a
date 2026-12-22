@@ -150,7 +150,7 @@ export default function ProdutosPage() {
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               placeholder="Ex: Corte masculino, Moqueca de peixe"
-              className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               required
             />
           </div>
@@ -161,7 +161,7 @@ export default function ProdutosPage() {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Detalhes do produto ou serviço"
-              className="w-full border rounded-lg p-3 text-sm resize-none h-16 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full border rounded-lg p-3 text-sm text-gray-900 resize-none h-16 focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
           </div>
 
@@ -175,7 +175,7 @@ export default function ProdutosPage() {
                 value={preco}
                 onChange={(e) => setPreco(e.target.value)}
                 placeholder="0,00"
-                className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
             <div className="space-y-1">
@@ -187,7 +187,7 @@ export default function ProdutosPage() {
                 value={desconto}
                 onChange={(e) => setDesconto(e.target.value)}
                 placeholder="Ex: 10"
-                className="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full border rounded-lg p-3 text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
               <p className="text-xs text-gray-400">De 1% a 50%</p>
             </div>
