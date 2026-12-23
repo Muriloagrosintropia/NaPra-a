@@ -41,6 +41,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Admin: só quem está na tabela administrador
+  if (user && path.startsWith("/admin")) {
+    const { data: admin } = await supabase
+      .from("administrador")
+      .select("id")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+
+    if (!admin) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/lojas";
+      return NextResponse.redirect(url);
+    }
+  }
+
   // Autenticado: sai do /login — anunciante vai pro painel, cliente vai pras lojas
   if (user && path === "/login") {
     const { data: anunciante } = await supabase
