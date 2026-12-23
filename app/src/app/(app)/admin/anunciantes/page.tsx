@@ -97,6 +97,9 @@ export default function AdminAnunciantesPage() {
           <Link href="/admin" className="text-green-600 hover:underline font-medium">
             ← Painel
           </Link>
+          <Link href="/admin/clientes" className="text-green-600 hover:underline font-medium">
+            Clientes
+          </Link>
           <Link href="/admin/financeiro" className="text-green-600 hover:underline font-medium">
             Financeiro
           </Link>

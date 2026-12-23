@@ -80,6 +80,9 @@ export default function AdminPage() {
           <Link href="/admin/anunciantes" className="text-green-600 hover:underline font-medium">
             Anunciantes
           </Link>
+          <Link href="/admin/clientes" className="text-green-600 hover:underline font-medium">
+            Clientes
+          </Link>
           <Link href="/admin/financeiro" className="text-green-600 hover:underline font-medium">
             Financeiro
           </Link>
