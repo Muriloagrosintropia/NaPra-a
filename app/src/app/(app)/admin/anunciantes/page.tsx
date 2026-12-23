@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase-browser";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import { usePeriodo, PeriodoSelector } from "../periodo-selector";
 
 type AnuncianteAdmin = {
   id: string;
@@ -25,14 +26,8 @@ function formatarValor(v: number) {
   return v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 }
 
-function mesAtual() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 export default function AdminAnunciantesPage() {
-  const [mes, setMes] = useState(mesAtual());
-  const [excluirTeste, setExcluirTeste] = useState(true);
+  const p = usePeriodo();
   const [anunciantes, setAnunciantes] = useState<AnuncianteAdmin[]>([]);
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState("");
@@ -43,12 +38,12 @@ export default function AdminAnunciantesPage() {
   useEffect(() => {
     setLoading(true);
     supabase
-      .rpc("admin_anunciantes", { p_mes: mes, p_excluir_teste: excluirTeste })
+      .rpc("admin_anunciantes", { p_mes_inicio: p.mesInicio, p_mes_fim: p.mesFim, p_excluir_teste: p.excluirTeste })
       .then(({ data }) => {
         if (data) setAnunciantes(data);
         setLoading(false);
       });
-  }, [mes, excluirTeste]);
+  }, [p.mesInicio, p.mesFim, p.excluirTeste]);
 
   function handleSort(key: SortKey) {
     if (sortKey === key) {
@@ -106,30 +101,15 @@ export default function AdminAnunciantesPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 flex-wrap">
-        <input
-          type="month"
-          value={mes}
-          onChange={(e) => setMes(e.target.value)}
-          className="border rounded-lg px-3 py-2 text-sm text-gray-900"
-        />
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={excluirTeste}
-            onChange={(e) => setExcluirTeste(e.target.checked)}
-            className="rounded text-green-600"
-          />
-          Excluir teste
-        </label>
-        <input
-          type="text"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por nome..."
-          className="border rounded-lg px-3 py-2 text-sm text-gray-900 flex-1 min-w-[150px]"
-        />
-      </div>
+      <PeriodoSelector {...p} />
+
+      <input
+        type="text"
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+        placeholder="Buscar por nome..."
+        className="w-full border rounded-lg px-3 py-2 text-sm text-gray-900"
+      />
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -192,7 +172,7 @@ export default function AdminAnunciantesPage() {
       )}
 
       <p className="text-xs text-gray-400">
-        Linhas em vermelho: zero resgates no mês (risco de saída)
+        Linhas em vermelho: zero resgates no período (risco de saída)
       </p>
     </div>
   );

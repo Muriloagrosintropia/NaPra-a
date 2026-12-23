@@ -15,6 +15,7 @@ import {
   Line,
   Legend,
 } from "recharts";
+import { usePeriodo, PeriodoSelector } from "../periodo-selector";
 
 type PorCategoria = { categoria: string; receita: number; resgates: number };
 type PorFaixa = { faixa: number; faixa_label: string; receita: number; resgates: number };
@@ -44,11 +45,6 @@ function formatarValor(v: number) {
   return v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 }
 
-function mesAtual() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 function labelMes(mes: string) {
   const [ano, m] = mes.split("-");
   const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -56,21 +52,27 @@ function labelMes(mes: string) {
 }
 
 export default function AdminFinanceiroPage() {
-  const [mes, setMes] = useState(mesAtual());
-  const [excluirTeste, setExcluirTeste] = useState(true);
+  const p = usePeriodo();
   const [dados, setDados] = useState<Financeiro | null>(null);
   const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
     setLoading(true);
+    setErro(null);
     supabase
-      .rpc("admin_financeiro", { p_mes: mes, p_excluir_teste: excluirTeste })
-      .then(({ data }) => {
-        if (data) setDados(data);
+      .rpc("admin_financeiro", { p_mes_inicio: p.mesInicio, p_mes_fim: p.mesFim, p_excluir_teste: p.excluirTeste })
+      .then(({ data, error }) => {
+        if (error) {
+          setErro(error.message);
+          setDados(null);
+        } else if (data) {
+          setDados(data);
+        }
         setLoading(false);
       });
-  }, [mes, excluirTeste]);
+  }, [p.mesInicio, p.mesFim, p.excluirTeste]);
 
   return (
     <div className="space-y-6">
@@ -89,23 +91,7 @@ export default function AdminFinanceiroPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 flex-wrap">
-        <input
-          type="month"
-          value={mes}
-          onChange={(e) => setMes(e.target.value)}
-          className="border rounded-lg px-3 py-2 text-sm text-gray-900"
-        />
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={excluirTeste}
-            onChange={(e) => setExcluirTeste(e.target.checked)}
-            className="rounded text-green-600"
-          />
-          Excluir teste
-        </label>
-      </div>
+      <PeriodoSelector {...p} />
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -211,7 +197,7 @@ export default function AdminFinanceiroPage() {
           )}
         </>
       ) : (
-        <p className="text-red-600 text-sm">Erro ao carregar dados.</p>
+        <p className="text-red-600 text-sm">Erro ao carregar dados.{erro && ` (${erro})`}</p>
       )}
     </div>
   );

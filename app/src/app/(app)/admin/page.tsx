@@ -13,6 +13,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { usePeriodo, PeriodoSelector } from "./periodo-selector";
 
 type Resumo = {
   receita_simulada: number;
@@ -41,11 +42,6 @@ function formatarValor(v: number) {
   return v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 }
 
-function mesAtual() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 function labelMes(mes: string) {
   const [ano, m] = mes.split("-");
   const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -53,8 +49,7 @@ function labelMes(mes: string) {
 }
 
 export default function AdminPage() {
-  const [mes, setMes] = useState(mesAtual());
-  const [excluirTeste, setExcluirTeste] = useState(true);
+  const p = usePeriodo();
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [historico, setHistorico] = useState<ReceitaMensal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,14 +58,14 @@ export default function AdminPage() {
   useEffect(() => {
     setLoading(true);
     Promise.all([
-      supabase.rpc("admin_resumo", { p_mes: mes, p_excluir_teste: excluirTeste }),
-      supabase.rpc("admin_receita_mensal", { p_excluir_teste: excluirTeste }),
+      supabase.rpc("admin_resumo", { p_mes_inicio: p.mesInicio, p_mes_fim: p.mesFim, p_excluir_teste: p.excluirTeste }),
+      supabase.rpc("admin_receita_mensal", { p_excluir_teste: p.excluirTeste }),
     ]).then(([resumoRes, histRes]) => {
       if (resumoRes.data) setResumo(resumoRes.data);
       if (histRes.data) setHistorico(histRes.data);
       setLoading(false);
     });
-  }, [mes, excluirTeste]);
+  }, [p.mesInicio, p.mesFim, p.excluirTeste]);
 
   return (
     <div className="space-y-6">
@@ -89,24 +84,7 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Filtros */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <input
-          type="month"
-          value={mes}
-          onChange={(e) => setMes(e.target.value)}
-          className="border rounded-lg px-3 py-2 text-sm text-gray-900"
-        />
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={excluirTeste}
-            onChange={(e) => setExcluirTeste(e.target.checked)}
-            className="rounded text-green-600"
-          />
-          Excluir dados de teste
-        </label>
-      </div>
+      <PeriodoSelector {...p} />
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -137,14 +115,14 @@ export default function AdminPage() {
               <p className="text-2xl font-bold text-gray-900">{resumo.clientes_total}</p>
             </div>
             <div className="bg-white rounded-xl border p-4 space-y-1">
-              <p className="text-xs text-gray-500">Resgataram no mês</p>
+              <p className="text-xs text-gray-500">Resgataram no período</p>
               <p className="text-2xl font-bold text-gray-900">{resumo.clientes_resgataram}</p>
             </div>
           </div>
 
           {/* Funil */}
           <div className="bg-white rounded-xl border p-5 space-y-4">
-            <h2 className="font-semibold text-gray-900">Funil do mês</h2>
+            <h2 className="font-semibold text-gray-900">Funil do período</h2>
             <div className="grid grid-cols-4 gap-3 text-center">
               <div>
                 <p className="text-2xl font-bold text-blue-600">{resumo.cupons_emitidos}</p>
