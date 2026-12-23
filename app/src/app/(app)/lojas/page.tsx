@@ -75,7 +75,7 @@ function CarrosselDestaques({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4"
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pt-3"
       >
         {destaques.map((loja) => (
           <div key={loja.id} className="snap-center shrink-0 w-full">
