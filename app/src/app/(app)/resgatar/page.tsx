@@ -252,8 +252,23 @@ export default function ResgatarPage() {
           </div>
         )}
 
-        <div className="text-center">
-          <Link href="/lojas" className="text-green-600 text-sm font-medium hover:underline">
+        <div className="text-center space-y-3">
+          <button
+            onClick={() => {
+              setEtapa("form");
+              setCodigo("");
+              setPin("");
+              setErro("");
+              setResgate(null);
+              setNotaAvaliacao(0);
+              setComentario("");
+              setAvaliacaoEnviada(false);
+            }}
+            className="w-full py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition text-lg"
+          >
+            Resgatar outro cupom
+          </button>
+          <Link href="/lojas" className="text-green-600 text-sm font-medium hover:underline block">
             Ver todas as lojas
           </Link>
         </div>
