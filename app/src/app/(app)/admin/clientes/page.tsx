@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase-browser";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 
 type ClienteAdmin = {
@@ -14,6 +14,7 @@ type ClienteAdmin = {
   cupons_emitidos: number;
   cupons_resgatados: number;
   ultima_atividade: string;
+  ativo: boolean;
 };
 
 type SortKey = "nome" | "criado_em" | "cupons_emitidos" | "cupons_resgatados" | "ultima_atividade";
@@ -24,14 +25,32 @@ export default function AdminClientesPage() {
   const [busca, setBusca] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("criado_em");
   const [sortAsc, setSortAsc] = useState(false);
+  const [toggling, setToggling] = useState<string | null>(null);
   const supabase = createClient();
 
-  useEffect(() => {
+  const carregar = useCallback(() => {
+    setLoading(true);
     supabase.rpc("admin_clientes", { p_excluir_teste: false }).then(({ data }) => {
       if (data) setClientes(data);
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => { carregar(); }, [carregar]);
+
+  async function toggleAtivo(id: string, ativoAtual: boolean) {
+    setToggling(id);
+    const { error } = await supabase.rpc("admin_toggle_cliente", {
+      p_cliente_id: id,
+      p_ativo: !ativoAtual,
+    });
+    if (!error) {
+      setClientes((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, ativo: !ativoAtual } : c))
+      );
+    }
+    setToggling(null);
+  }
 
   function handleSort(key: SortKey) {
     if (sortKey === key) {
@@ -118,26 +137,36 @@ export default function AdminClientesPage() {
               <tr className="border-b">
                 <th className="py-2 pr-3 text-left"><SortHeader label="Nome" field="nome" /></th>
                 <th className="py-2 pr-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Contato</th>
-                <th className="py-2 pr-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">Comunidade</th>
                 <th className="py-2 pr-3 text-right"><SortHeader label="Cupons" field="cupons_emitidos" /></th>
                 <th className="py-2 pr-3 text-right"><SortHeader label="Resgates" field="cupons_resgatados" /></th>
                 <th className="py-2 pr-3 text-right"><SortHeader label="Cadastro" field="criado_em" /></th>
-                <th className="py-2 text-right"><SortHeader label="Atividade" field="ultima_atividade" /></th>
+                <th className="py-2 text-center text-xs font-medium uppercase tracking-wide text-gray-500">Status</th>
               </tr>
             </thead>
             <tbody>
               {filtrados.map((c) => (
-                <tr key={c.id} className="border-b last:border-0">
+                <tr key={c.id} className={`border-b last:border-0 ${!c.ativo ? "opacity-50" : ""}`}>
                   <td className="py-2.5 pr-3 font-medium text-gray-900 whitespace-nowrap">{c.nome}</td>
                   <td className="py-2.5 pr-3 text-gray-600 text-xs">
                     <div>{c.telefone}</div>
                     {c.email && <div className="text-gray-400">{c.email}</div>}
                   </td>
-                  <td className="py-2.5 pr-3 text-gray-600 whitespace-nowrap">{c.comunidade ?? "—"}</td>
                   <td className="py-2.5 pr-3 text-right text-gray-900">{c.cupons_emitidos}</td>
                   <td className="py-2.5 pr-3 text-right text-green-600">{c.cupons_resgatados}</td>
                   <td className="py-2.5 pr-3 text-right text-gray-600 whitespace-nowrap">{formatarData(c.criado_em)}</td>
-                  <td className="py-2.5 text-right text-gray-600 whitespace-nowrap">{formatarData(c.ultima_atividade)}</td>
+                  <td className="py-2.5 text-center">
+                    <button
+                      onClick={() => toggleAtivo(c.id, c.ativo)}
+                      disabled={toggling === c.id}
+                      className={`text-xs px-2 py-1 rounded-full font-medium transition-colors ${
+                        c.ativo
+                          ? "bg-green-100 text-green-700 hover:bg-red-100 hover:text-red-700"
+                          : "bg-gray-100 text-gray-500 hover:bg-green-100 hover:text-green-700"
+                      }`}
+                    >
+                      {toggling === c.id ? "..." : c.ativo ? "Ativo" : "Inativo"}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

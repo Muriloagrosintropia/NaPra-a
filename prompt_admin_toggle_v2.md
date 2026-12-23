@@ -1,0 +1,91 @@
+# Prompt para Claude no Chrome — Toggle clientes + fix anunciantes
+
+Acesse o Supabase SQL Editor do projeto **tqoiobbukxpaidndemac** e execute:
+
+```sql
+-- =============================================================
+-- 1. Adicionar coluna ativo na tabela cliente
+-- =============================================================
+alter table cliente add column if not exists ativo boolean not null default true;
+
+-- =============================================================
+-- 2. Função para ativar/desativar cliente
+-- =============================================================
+create or replace function admin_toggle_cliente(
+  p_cliente_id uuid,
+  p_ativo boolean
+)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Acesso negado';
+  end if;
+
+  update public.cliente
+  set ativo = p_ativo
+  where id = p_cliente_id;
+end $$;
+
+-- =============================================================
+-- 3. Atualizar admin_clientes para retornar campo ativo
+-- =============================================================
+create or replace function admin_clientes(p_excluir_teste boolean default true)
+returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Acesso negado';
+  end if;
+
+  return (
+    select coalesce(jsonb_agg(to_jsonb(t) order by t.criado_em desc), '[]'::jsonb)
+    from (
+      select
+        c.id,
+        c.nome,
+        c.telefone,
+        c.email,
+        c.criado_em,
+        c.ativo,
+        com.nome as comunidade,
+        coalesce(cp.total_cupons, 0) as cupons_emitidos,
+        coalesce(cp.cupons_resgatados, 0) as cupons_resgatados,
+        coalesce(cp.ultimo_cupom, c.criado_em) as ultima_atividade
+      from public.cliente c
+      left join public.comunidade com on com.id = c.comunidade_id
+      left join lateral (
+        select
+          count(*) as total_cupons,
+          count(*) filter (where cu.status = 'validado') as cupons_resgatados,
+          max(cu.emitido_em) as ultimo_cupom
+        from public.cupom cu
+        where cu.cliente_id = c.id
+      ) cp on true
+    ) t
+  );
+end $$;
+
+-- =============================================================
+-- 4. Garantir que admin_toggle_anunciante existe
+-- =============================================================
+create or replace function admin_toggle_anunciante(
+  p_anunciante_id uuid,
+  p_ativo boolean
+)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Acesso negado';
+  end if;
+
+  update public.anunciante
+  set ativo = p_ativo
+  where id = p_anunciante_id;
+end $$;
+
+notify pgrst, 'reload schema';
+```
+
+Confirme que rodou sem erro.
