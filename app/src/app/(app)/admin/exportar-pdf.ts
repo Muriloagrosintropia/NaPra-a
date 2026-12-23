@@ -176,5 +176,24 @@ export async function exportarRelatorioPDF({
   }
 
   const periodo = labelPeriodo(mesInicio, mesFim).replace(/\//g, "-").replace(/ /g, "_");
-  doc.save(`napraca_relatorio_${periodo}.pdf`);
+  const filename = `napraca_relatorio_${periodo}.pdf`;
+
+  const blob = doc.output("blob");
+  const url = URL.createObjectURL(blob);
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIOS) {
+    window.open(url, "_blank");
+  } else {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
 }
