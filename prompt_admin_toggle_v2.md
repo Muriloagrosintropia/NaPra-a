@@ -1,10 +1,10 @@
-# Prompt para Claude no Chrome — Toggle clientes + fix anunciantes
+# Prompt para Claude no Chrome — Toggle clientes + email no cadastro do anunciante
 
 Acesse o Supabase SQL Editor do projeto **tqoiobbukxpaidndemac** e execute:
 
 ```sql
 -- =============================================================
--- 1. Adicionar coluna ativo na tabela cliente
+-- 1. Adicionar coluna ativo na tabela cliente (se não existir)
 -- =============================================================
 alter table cliente add column if not exists ativo boolean not null default true;
 
@@ -67,7 +67,65 @@ begin
 end $$;
 
 -- =============================================================
--- 4. Garantir que admin_toggle_anunciante existe
+-- 4. Atualizar cadastrar_anunciante para gravar email do Auth
+-- =============================================================
+create or replace function cadastrar_anunciante(
+  p_nome text,
+  p_categoria text,
+  p_descricao text,
+  p_telefone text default null,
+  p_instagram text default null,
+  p_endereco text default null
+)
+returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_user_email text;
+  v_comunidade_id uuid;
+  v_anunciante public.anunciante;
+  v_pin text;
+begin
+  if v_user_id is null then
+    raise exception 'Não autenticado';
+  end if;
+
+  -- Pega o email do usuário autenticado
+  select email into v_user_email from auth.users where id = v_user_id;
+
+  -- Pega a primeira comunidade (Serra Grande por enquanto)
+  select id into v_comunidade_id from public.comunidade limit 1;
+  if not found then
+    raise exception 'Nenhuma comunidade cadastrada';
+  end if;
+
+  -- Gera PIN aleatório de 4 dígitos
+  v_pin := lpad((floor(random() * 9000) + 1000)::text, 4, '0');
+
+  insert into public.anunciante (
+    comunidade_id, auth_user_id, nome, categoria, descricao,
+    telefone, instagram, endereco, percentual_desconto,
+    plano, teste_inicio, ativo, email
+  ) values (
+    v_comunidade_id, v_user_id, p_nome, p_categoria, p_descricao,
+    p_telefone, p_instagram, p_endereco, 10,
+    'teste', now(), true, v_user_email
+  ) returning * into v_anunciante;
+
+  -- Cria PIN
+  insert into public.anunciante_pin (anunciante_id, pin_hash)
+  values (v_anunciante.id, extensions.crypt(v_pin, extensions.gen_salt('bf')));
+
+  return jsonb_build_object(
+    'ok', true,
+    'anunciante_id', v_anunciante.id,
+    'pin', v_pin,
+    'mensagem', 'Estabelecimento cadastrado! Guarde seu PIN: ' || v_pin
+  );
+end $$;
+
+-- =============================================================
+-- 5. Garantir que admin_toggle_anunciante existe
 -- =============================================================
 create or replace function admin_toggle_anunciante(
   p_anunciante_id uuid,
