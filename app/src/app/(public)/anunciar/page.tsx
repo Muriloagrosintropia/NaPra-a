@@ -9,7 +9,7 @@ export default function AnunciarPage() {
       <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/">
-            <Image src="/logo.svg" alt="NaPraça" width={160} height={40} priority />
+            <Image src="/brand/napraca-logo-horizontal.svg" alt="NaPraça" width={160} height={44} priority />
           </Link>
           <Link href="/login" className="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition">
             Entrar

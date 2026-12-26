@@ -3,20 +3,20 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-napraca: #39D353;
+  --color-napraca-dark: #1E7B34;
+  --color-napraca-brown: #4A2C14;
+
+  --color-green-600: #39D353;
+  --color-green-700: #1E7B34;
 }
 
 body {

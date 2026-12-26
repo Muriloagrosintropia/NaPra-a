@@ -51,7 +51,7 @@ export function Nav() {
     <nav className="bg-white border-b sticky top-0 z-10">
       <div className="max-w-lg mx-auto flex items-center justify-between px-4 h-14">
         <Link href="/">
-          <Image src="/logo.svg" alt="NaPraça" width={120} height={30} />
+          <Image src="/brand/napraca-logo-horizontal.svg" alt="NaPraça" width={130} height={36} />
         </Link>
         <div className="flex items-center gap-3 text-sm">
           {links.map((l) => (

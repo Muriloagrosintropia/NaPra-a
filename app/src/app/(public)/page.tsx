@@ -193,7 +193,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Image src="/logo.svg" alt="NaPraça" width={160} height={40} priority />
+          <Image src="/brand/napraca-logo-horizontal.svg" alt="NaPraça" width={160} height={44} priority />
           <div className="flex items-center gap-3">
             <Link
               href="/anunciar"
@@ -211,12 +211,12 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section className="bg-gradient-to-b from-green-600 to-green-700 text-white py-16 px-4">
+      <section className="bg-gradient-to-b from-stone-800 to-stone-900 text-white py-16 px-4">
         <div className="max-w-2xl mx-auto text-center space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold leading-tight">
             Descubra os melhores negócios da sua comunidade
           </h1>
-          <p className="text-green-100 text-lg">
+          <p className="text-stone-300 text-lg">
             Cupons de desconto exclusivos dos comerciantes e profissionais de Serra Grande.
             Apoie quem está perto de você.
           </p>
@@ -336,7 +336,8 @@ export default function LandingPage() {
       </section>
 
       <footer className="bg-stone-800 text-stone-400 text-sm py-8 px-4 text-center space-y-3">
-        <p>NaPraça · Cupons da sua comunidade</p>
+        <Image src="/brand/napraca-logo-horizontal-negativo.svg" alt="NaPraça" width={120} height={33} className="mx-auto mb-2" />
+        <p>Cupons Comunitários</p>
         <p>Serra Grande, Uruçuca-BA</p>
         <a
           href="https://wa.me/5562984507993?text=Ol%C3%A1%2C%20quero%20saber%20mais%20sobre%20o%20NaPra%C3%A7a"
