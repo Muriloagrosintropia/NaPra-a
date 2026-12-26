@@ -11,6 +11,7 @@ const linksCliente = [
   { href: "/cupons", label: "Meus cupons" },
   { href: "/resgatar", label: "Resgatar" },
   { href: "/premium", label: "Premium" },
+  { href: "/agrofloresta", label: "Mudas" },
 ];
 
 const linksAnunciante = [

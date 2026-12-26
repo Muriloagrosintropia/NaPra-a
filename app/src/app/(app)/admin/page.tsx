@@ -89,6 +89,9 @@ export default function AdminPage() {
           <Link href="/admin/assinantes" className="text-green-600 hover:underline font-medium">
             Assinantes
           </Link>
+          <Link href="/admin/plantios" className="text-green-600 hover:underline font-medium">
+            Plantios
+          </Link>
         </div>
       </div>
 

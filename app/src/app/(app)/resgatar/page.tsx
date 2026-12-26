@@ -23,6 +23,7 @@ type ResgateSucesso = {
   anunciante_id: string;
   anunciante_nome: string;
   pontos_ganhos: number;
+  mudas_geradas: number;
 };
 
 function Estrelas({
@@ -123,6 +124,7 @@ export default function ResgatarPage() {
       anunciante_id: data.resgate.anunciante_id,
       anunciante_nome: loja?.nome ?? "Loja",
       pontos_ganhos: data.pontos_ganhos || 0,
+      mudas_geradas: data.mudas_geradas || 0,
     });
     setEtapa("sucesso");
     setProcessando(false);
@@ -216,6 +218,21 @@ export default function ResgatarPage() {
             <p className="text-sm font-medium text-green-800">pontos ganhos neste resgate</p>
             <Link href="/pontos" className="text-xs text-green-600 hover:underline">
               Ver meus pontos
+            </Link>
+          </div>
+        )}
+
+        {resgate.mudas_geradas > 0 && (
+          <div className="bg-emerald-50 rounded-xl border border-emerald-200 p-6 text-center space-y-2">
+            <p className="text-3xl">🌱</p>
+            <p className="text-lg font-bold text-emerald-800">
+              +{resgate.mudas_geradas} {resgate.mudas_geradas === 1 ? "muda garantida" : "mudas garantidas"}!
+            </p>
+            <p className="text-sm text-emerald-700">
+              Graças aos descontos acumulados, mais uma árvore nativa será plantada.
+            </p>
+            <Link href="/agrofloresta" className="text-xs text-emerald-600 hover:underline">
+              Acompanhar o programa
             </Link>
           </div>
         )}
