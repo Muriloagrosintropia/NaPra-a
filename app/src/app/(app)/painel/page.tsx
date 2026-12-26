@@ -12,6 +12,8 @@ type Dashboard = {
   total_cupons_emitidos: number;
   cupons_ativos: number;
   total_resgates: number;
+  leads_convertidos: number;
+  recorrentes: number;
   valor_total_vendas: number;
   valor_total_descontos: number;
   nota_media: number;
@@ -21,7 +23,7 @@ type Dashboard = {
   valor_a_pagar_simulado: number;
   valor_a_pagar_mes: number;
   plano: string;
-  resgates_por_mes: { mes: string; total: number; valor: number; cobranca: number }[];
+  resgates_por_mes: { mes: string; total: number; leads: number; recorrentes: number; valor: number; cobranca: number }[];
 };
 
 function formatarPreco(v: number) {
@@ -156,8 +158,16 @@ export default function PainelPage() {
               <p className="text-2xl font-bold text-green-600">{dados.total_resgates}</p>
             </div>
             <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Leads convertidos</p>
+              <p className="text-2xl font-bold text-purple-600">{dados.leads_convertidos}</p>
+            </div>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Recorrentes</p>
+              <p className="text-2xl font-bold text-blue-600">{dados.recorrentes}</p>
+            </div>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
               <p className="text-xs text-gray-500">Clientes novos</p>
-              <p className="text-2xl font-bold text-purple-600">{dados.clientes_novos}</p>
+              <p className="text-2xl font-bold text-teal-600">{dados.clientes_novos}</p>
             </div>
           </div>
 
@@ -181,8 +191,10 @@ export default function PainelPage() {
                   <span className="font-medium text-gray-900">R$ {formatarPreco(dados.valor_a_pagar_total)}</span>
                 </div>
               )}
-              <div className="text-xs text-gray-400">
-                Cobrança por resgate: R$ 2 (até R$ 50) · R$ 4 (até R$ 150) · R$ 7 (até R$ 500) · R$ 12 (acima)
+              <div className="text-xs text-gray-400 space-y-1">
+                <p>Cobrança por resgate (lead / recorrente):</p>
+                <p>Até R$ 100: R$ 5,00 / R$ 2,50 · Até R$ 300: R$ 10,00 / R$ 5,00 · Acima: R$ 15,00 / R$ 7,50</p>
+                <p>A taxa nunca passa de 10% do valor com desconto.</p>
               </div>
             </div>
           </div>
@@ -232,16 +244,15 @@ export default function PainelPage() {
                 {dados.resgates_por_mes.map((m) => (
                   <div key={m.mes} className="flex items-center justify-between text-sm border-b last:border-0 pb-2 last:pb-0">
                     <span className="text-gray-600 font-medium">{formatarMes(m.mes)}</span>
-                    <div className="flex items-center gap-4 text-right">
-                      <div>
-                        <span className="text-gray-900 font-medium">{m.total}</span>
-                        <span className="text-gray-400 text-xs ml-1">resgates</span>
+                    <div className="text-right text-xs space-y-0.5">
+                      <div className="flex gap-3 justify-end">
+                        <span className="text-gray-900 font-medium">{m.total} resgates</span>
+                        <span className="text-purple-600">{m.leads} leads</span>
+                        <span className="text-blue-600">{m.recorrentes} rec.</span>
                       </div>
-                      <div className="w-24 text-right">
-                        <span className="text-gray-900">R$ {formatarPreco(m.valor)}</span>
-                      </div>
-                      <div className="w-20 text-right">
-                        <span className="text-amber-600 text-xs">taxa R$ {formatarPreco(m.cobranca)}</span>
+                      <div className="flex gap-3 justify-end">
+                        <span className="text-gray-600">R$ {formatarPreco(m.valor)}</span>
+                        <span className="text-amber-600">taxa R$ {formatarPreco(m.cobranca)}</span>
                       </div>
                     </div>
                   </div>

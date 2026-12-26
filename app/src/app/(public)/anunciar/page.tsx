@@ -64,13 +64,37 @@ export default function AnunciarPage() {
           </div>
 
           <div className="bg-gray-50 rounded-lg p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-900">Após o período de teste</span>
-              <span className="text-2xl font-bold text-green-700">R$ 49,90<span className="text-sm font-normal text-gray-500">/mês</span></span>
+            <div>
+              <span className="font-semibold text-gray-900">Só pague quando virar cliente.</span>
+              <p className="text-sm text-gray-500 mt-1">Sem mensalidade fixa. 3 meses grátis em Serra Grande.</p>
             </div>
-            <p className="text-sm text-gray-600">
-              Valor fixo mensal pelo serviço de publicidade e gestão de cupons na plataforma. Sem taxa por cupom, sem surpresas. Cancele quando quiser.
-            </p>
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-2 text-gray-500 font-medium">Valor com desconto</th>
+                  <th className="text-right py-2 text-gray-500 font-medium">Lead</th>
+                  <th className="text-right py-2 text-gray-500 font-medium">Recorrente</th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-700">
+                <tr className="border-b">
+                  <td className="py-2">Até R$ 100</td>
+                  <td className="py-2 text-right">R$ 5,00</td>
+                  <td className="py-2 text-right">R$ 2,50</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-2">R$ 100 a R$ 300</td>
+                  <td className="py-2 text-right">R$ 10,00</td>
+                  <td className="py-2 text-right">R$ 5,00</td>
+                </tr>
+                <tr>
+                  <td className="py-2">Acima de R$ 300</td>
+                  <td className="py-2 text-right">R$ 15,00</td>
+                  <td className="py-2 text-right">R$ 7,50</td>
+                </tr>
+              </tbody>
+            </table>
+            <p className="text-xs text-gray-500">A taxa nunca passa de 10% do valor com desconto.</p>
           </div>
 
           <div className="space-y-2 text-sm text-gray-600">
@@ -100,7 +124,7 @@ export default function AnunciarPage() {
       </section>
 
       <footer className="bg-stone-800 text-stone-400 text-sm py-8 px-4 text-center">
-        <p>NaPraça · Cupons da sua comunidade</p>
+        <p>NaPraça · Cupons Comunitários</p>
         <p className="mt-1">Serra Grande, Uruçuca-BA</p>
       </footer>
     </div>
