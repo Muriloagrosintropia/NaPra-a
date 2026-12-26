@@ -17,7 +17,11 @@ type Dashboard = {
   nota_media: number;
   total_avaliacoes: number;
   clientes_novos: number;
-  resgates_por_mes: { mes: string; total: number; valor: number }[];
+  valor_a_pagar_total: number;
+  valor_a_pagar_simulado: number;
+  valor_a_pagar_mes: number;
+  plano: string;
+  resgates_por_mes: { mes: string; total: number; valor: number; cobranca: number }[];
 };
 
 function formatarPreco(v: number) {
@@ -28,6 +32,12 @@ function formatarMes(mes: string) {
   const [ano, m] = mes.split("-");
   const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
   return `${meses[parseInt(m) - 1]}/${ano}`;
+}
+
+function labelPlano(p: string) {
+  if (p === "teste") return "Teste gratuito";
+  if (p === "ativo") return "Ativo";
+  return "Inativo";
 }
 
 export default function PainelPage() {
@@ -88,13 +98,6 @@ export default function PainelPage() {
     );
   }
 
-  const cards = dados ? [
-    { label: "Cupons emitidos", valor: dados.total_cupons_emitidos.toString(), icon: "📱" },
-    { label: "Cupons ativos", valor: dados.cupons_ativos.toString(), icon: "⏳" },
-    { label: "Resgates", valor: dados.total_resgates.toString(), icon: "✅" },
-    { label: "Clientes novos", valor: dados.clientes_novos.toString(), icon: "👤" },
-  ] : [];
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -107,7 +110,6 @@ export default function PainelPage() {
         </Link>
       </div>
 
-      {/* Seletor de estabelecimento */}
       {estabelecimentos.length > 1 && (
         <select
           value={selecionado || ""}
@@ -122,22 +124,72 @@ export default function PainelPage() {
 
       {dados && (
         <>
+          {/* Plano */}
+          <div className={`rounded-xl border p-4 flex items-center justify-between ${
+            dados.plano === "teste" ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"
+          }`}>
+            <div>
+              <p className="text-xs text-gray-500 uppercase tracking-wide">Seu plano</p>
+              <p className={`text-lg font-bold ${dados.plano === "teste" ? "text-amber-700" : "text-green-700"}`}>
+                {labelPlano(dados.plano)}
+              </p>
+            </div>
+            {dados.plano === "teste" && (
+              <span className="text-xs text-amber-600 bg-amber-100 px-2 py-1 rounded-full">
+                3 meses grátis
+              </span>
+            )}
+          </div>
+
           {/* Cards de métricas */}
           <div className="grid grid-cols-2 gap-3">
-            {cards.map((c) => (
-              <div key={c.label} className="bg-white rounded-xl border p-4 space-y-1">
-                <div className="flex items-center gap-2">
-                  <span>{c.icon}</span>
-                  <span className="text-xs text-gray-500">{c.label}</span>
-                </div>
-                <p className="text-2xl font-bold text-gray-900">{c.valor}</p>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Cupons emitidos</p>
+              <p className="text-2xl font-bold text-gray-900">{dados.total_cupons_emitidos}</p>
+            </div>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Cupons ativos agora</p>
+              <p className="text-2xl font-bold text-blue-600">{dados.cupons_ativos}</p>
+            </div>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Resgates</p>
+              <p className="text-2xl font-bold text-green-600">{dados.total_resgates}</p>
+            </div>
+            <div className="bg-white rounded-xl border p-4 space-y-1">
+              <p className="text-xs text-gray-500">Clientes novos</p>
+              <p className="text-2xl font-bold text-purple-600">{dados.clientes_novos}</p>
+            </div>
+          </div>
+
+          {/* Valor a pagar */}
+          <div className="bg-white rounded-xl border p-5 space-y-4">
+            <h2 className="font-semibold text-gray-900">Valor a pagar ao NaPraça</h2>
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Este mês</span>
+                <span className="text-lg font-bold text-gray-900">R$ {formatarPreco(dados.valor_a_pagar_mes)}</span>
               </div>
-            ))}
+              {dados.plano === "teste" && dados.valor_a_pagar_simulado > 0 && (
+                <div className="bg-amber-50 rounded-lg p-3 text-sm text-amber-800">
+                  Durante o teste, a cobrança é simulada. Se estivesse no plano ativo, você pagaria{" "}
+                  <strong>R$ {formatarPreco(dados.valor_a_pagar_simulado)}</strong> no total acumulado.
+                </div>
+              )}
+              {dados.plano === "ativo" && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">Total acumulado</span>
+                  <span className="font-medium text-gray-900">R$ {formatarPreco(dados.valor_a_pagar_total)}</span>
+                </div>
+              )}
+              <div className="text-xs text-gray-400">
+                Cobrança por resgate: R$ 2 (até R$ 50) · R$ 4 (até R$ 150) · R$ 7 (até R$ 500) · R$ 12 (acima)
+              </div>
+            </div>
           </div>
 
           {/* Financeiro */}
           <div className="bg-white rounded-xl border p-5 space-y-4">
-            <h2 className="font-semibold text-gray-900">Resumo financeiro</h2>
+            <h2 className="font-semibold text-gray-900">Resumo de vendas com cupom</h2>
             <div className="space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Vendas com cupom</span>
@@ -178,11 +230,19 @@ export default function PainelPage() {
               <h2 className="font-semibold text-gray-900">Resgates por mês</h2>
               <div className="space-y-2">
                 {dados.resgates_por_mes.map((m) => (
-                  <div key={m.mes} className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">{formatarMes(m.mes)}</span>
-                    <div className="flex items-center gap-4">
-                      <span className="text-gray-500">{m.total} resgates</span>
-                      <span className="font-medium text-gray-900">R$ {formatarPreco(m.valor)}</span>
+                  <div key={m.mes} className="flex items-center justify-between text-sm border-b last:border-0 pb-2 last:pb-0">
+                    <span className="text-gray-600 font-medium">{formatarMes(m.mes)}</span>
+                    <div className="flex items-center gap-4 text-right">
+                      <div>
+                        <span className="text-gray-900 font-medium">{m.total}</span>
+                        <span className="text-gray-400 text-xs ml-1">resgates</span>
+                      </div>
+                      <div className="w-24 text-right">
+                        <span className="text-gray-900">R$ {formatarPreco(m.valor)}</span>
+                      </div>
+                      <div className="w-20 text-right">
+                        <span className="text-amber-600 text-xs">taxa R$ {formatarPreco(m.cobranca)}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
