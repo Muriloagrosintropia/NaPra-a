@@ -77,6 +77,12 @@ export function Nav() {
               Lojas
             </Link>
           )}
+          <Link
+            href="/ajuda"
+            className={`${path === "/ajuda" ? "text-green-700 font-medium" : "text-gray-500 hover:text-gray-900"} transition`}
+          >
+            Ajuda
+          </Link>
           <button onClick={sair} className="text-gray-400 hover:text-red-500 transition">
             Sair
           </button>
