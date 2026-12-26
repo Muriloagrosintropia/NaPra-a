@@ -10,6 +10,7 @@ const linksCliente = [
   { href: "/lojas", label: "Lojas" },
   { href: "/cupons", label: "Meus cupons" },
   { href: "/resgatar", label: "Resgatar" },
+  { href: "/premium", label: "Premium" },
 ];
 
 const linksAnunciante = [

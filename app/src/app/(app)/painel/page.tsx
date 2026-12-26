@@ -66,6 +66,8 @@ export default function PainelPage() {
   const [destaque, setDestaque] = useState<InfoDestaque | null>(null);
   const [destaqueLoading, setDestaqueLoading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [limitePremium, setLimitePremium] = useState(4);
+  const [salvandoLimite, setSalvandoLimite] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -98,6 +100,9 @@ export default function PainelPage() {
     supabase.rpc("info_destaque_anunciante", { p_anunciante_id: selecionado }).then(({ data }) => {
       if (data) setDestaque(data as unknown as InfoDestaque);
     });
+    supabase.from("anunciante").select("limite_cupons_premium").eq("id", selecionado).single().then(({ data }) => {
+      if (data) setLimitePremium(data.limite_cupons_premium);
+    });
   }, [selecionado]);
 
   async function solicitarDestaque() {
@@ -128,6 +133,14 @@ export default function PainelPage() {
     const { data: d2 } = await supabase.rpc("info_destaque_anunciante", { p_anunciante_id: selecionado });
     if (d2) setDestaque(d2 as unknown as InfoDestaque);
     setDestaqueLoading(false);
+  }
+
+  async function salvarLimitePremium(novoLimite: number) {
+    if (!selecionado || novoLimite < 1 || novoLimite > 30) return;
+    setSalvandoLimite(true);
+    await supabase.rpc("atualizar_limite_premium", { p_anunciante_id: selecionado, p_limite: novoLimite });
+    setLimitePremium(novoLimite);
+    setSalvandoLimite(false);
   }
 
   if (loading) {
@@ -193,6 +206,32 @@ export default function PainelPage() {
                 3 meses grátis
               </span>
             )}
+          </div>
+
+          {/* Config Premium */}
+          <div className="bg-white rounded-xl border p-4 space-y-3">
+            <h2 className="text-sm font-semibold text-gray-900">Cupons premium por mês</h2>
+            <p className="text-xs text-gray-500">
+              Clientes premium podem gerar até este limite de cupons na sua loja por mês.
+            </p>
+            <div className="flex items-center gap-3">
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={limitePremium}
+                onChange={(e) => setLimitePremium(parseInt(e.target.value) || 1)}
+                className="w-20 border rounded-lg p-2 text-sm text-center"
+              />
+              <button
+                onClick={() => salvarLimitePremium(limitePremium)}
+                disabled={salvandoLimite}
+                className="px-3 py-2 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-50"
+              >
+                {salvandoLimite ? "..." : "Salvar"}
+              </button>
+              <span className="text-xs text-gray-400">1 a 30</span>
+            </div>
           </div>
 
           {/* Cards de métricas */}

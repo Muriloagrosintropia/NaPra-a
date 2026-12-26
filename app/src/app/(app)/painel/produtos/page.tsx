@@ -14,6 +14,7 @@ type Produto = {
   preco: number | null;
   percentual_desconto: number | null;
   ativo: boolean;
+  exclusivo_premium: boolean;
 };
 
 function formatarPreco(v: number) {
@@ -68,7 +69,7 @@ function ProdutosContent() {
     setLoading(true);
     const { data } = await supabase
       .from("anunciante_produto")
-      .select("id, nome, descricao, preco, percentual_desconto, ativo")
+      .select("id, nome, descricao, preco, percentual_desconto, ativo, exclusivo_premium")
       .eq("anunciante_id", id)
       .eq("ativo", true)
       .order("nome");
@@ -270,13 +271,29 @@ function ProdutosContent() {
                     </span>
                   )}
                 </div>
+                {p.exclusivo_premium && (
+                  <span className="inline-block bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5 rounded-full">
+                    Exclusivo Premium
+                  </span>
+                )}
               </div>
-              <button
-                onClick={() => removerProduto(p.id)}
-                className="shrink-0 text-red-400 hover:text-red-600 text-sm"
-              >
-                Remover
-              </button>
+              <div className="shrink-0 flex flex-col items-end gap-2">
+                <button
+                  onClick={async () => {
+                    await supabase.rpc("toggle_exclusivo_premium", { p_produto_id: p.id, p_exclusivo: !p.exclusivo_premium });
+                    if (anuncianteId) await carregarProdutos(anuncianteId);
+                  }}
+                  className={`text-xs px-2 py-1 rounded border ${p.exclusivo_premium ? "border-amber-300 text-amber-700 bg-amber-50" : "border-gray-200 text-gray-500"}`}
+                >
+                  {p.exclusivo_premium ? "Premium" : "Todos"}
+                </button>
+                <button
+                  onClick={() => removerProduto(p.id)}
+                  className="text-red-400 hover:text-red-600 text-xs"
+                >
+                  Remover
+                </button>
+              </div>
             </div>
           ))}
         </div>

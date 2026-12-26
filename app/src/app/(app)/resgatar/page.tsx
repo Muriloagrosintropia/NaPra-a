@@ -22,6 +22,7 @@ type ResgateSucesso = {
   valor_final: number;
   anunciante_id: string;
   anunciante_nome: string;
+  pontos_ganhos: number;
 };
 
 function Estrelas({
@@ -121,6 +122,7 @@ export default function ResgatarPage() {
       valor_final: data.valor_final,
       anunciante_id: data.resgate.anunciante_id,
       anunciante_nome: loja?.nome ?? "Loja",
+      pontos_ganhos: data.pontos_ganhos || 0,
     });
     setEtapa("sucesso");
     setProcessando(false);
@@ -207,6 +209,16 @@ export default function ResgatarPage() {
             </div>
           )}
         </div>
+
+        {resgate.pontos_ganhos > 0 && (
+          <div className="bg-green-50 rounded-xl border border-green-200 p-6 text-center space-y-2">
+            <p className="text-3xl font-bold text-green-700">+{resgate.pontos_ganhos}</p>
+            <p className="text-sm font-medium text-green-800">pontos ganhos neste resgate</p>
+            <Link href="/pontos" className="text-xs text-green-600 hover:underline">
+              Ver meus pontos
+            </Link>
+          </div>
+        )}
 
         <div className="bg-gradient-to-b from-green-50 to-white rounded-xl border border-green-100 p-6 text-center space-y-2">
           <div className="text-3xl">💚</div>
