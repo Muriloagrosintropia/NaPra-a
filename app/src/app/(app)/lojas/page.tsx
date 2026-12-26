@@ -9,7 +9,7 @@ type Anunciante = {
   nome: string;
   categoria: string;
   descricao: string | null;
-  percentual_desconto: number;
+  max_desconto: number;
   nota_media: number;
   total_avaliacoes: number;
   destaque: boolean;
@@ -107,14 +107,9 @@ export default function LojasPage() {
   const supabase = createClient();
 
   useEffect(() => {
-    supabase
-      .from("anunciante")
-      .select("id, nome, categoria, descricao, percentual_desconto, nota_media, total_avaliacoes, destaque")
-      .eq("ativo", true)
-      .order("nota_media", { ascending: false })
-      .then(({ data }) => {
-        if (data) setLojas(data as Anunciante[]);
-      });
+    supabase.rpc("listar_anunciantes").then(({ data }) => {
+      if (data) setLojas(data as Anunciante[]);
+    });
   }, []);
 
   const categorias = useMemo(() => {
@@ -164,7 +159,7 @@ export default function LojasPage() {
             <p className="text-sm text-gray-500">{loja.categoria}</p>
           </div>
           <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
-            {loja.percentual_desconto}% OFF
+            Até {loja.max_desconto}%
           </span>
         </div>
         {loja.descricao && (
