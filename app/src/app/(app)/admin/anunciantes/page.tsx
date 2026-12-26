@@ -121,6 +121,9 @@ export default function AdminAnunciantesPage() {
           <Link href="/admin/financeiro" className="text-green-600 hover:underline font-medium">
             Financeiro
           </Link>
+          <Link href="/admin/destaques" className="text-green-600 hover:underline font-medium">
+            Destaques
+          </Link>
         </div>
       </div>
 

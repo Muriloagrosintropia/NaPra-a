@@ -6,6 +6,23 @@ import Link from "next/link";
 
 type Estabelecimento = { id: string; nome: string };
 
+type InfoDestaque = {
+  vagas_total: number;
+  vagas_ocupadas: number;
+  vagas_livres: number;
+  preco: number;
+  proxima_vaga: string | null;
+  meu_destaque: {
+    id: string;
+    status: string;
+    origem: string;
+    inicio: string;
+    fim: string;
+    valor: number;
+    expirando_em_breve: boolean;
+  } | null;
+};
+
 type Dashboard = {
   ok: boolean;
   erro?: string;
@@ -46,6 +63,8 @@ export default function PainelPage() {
   const [estabelecimentos, setEstabelecimentos] = useState<Estabelecimento[]>([]);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [dados, setDados] = useState<Dashboard | null>(null);
+  const [destaque, setDestaque] = useState<InfoDestaque | null>(null);
+  const [destaqueLoading, setDestaqueLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -76,7 +95,40 @@ export default function PainelPage() {
       if (data) setDados(data as unknown as Dashboard);
       setLoading(false);
     });
+    supabase.rpc("info_destaque_anunciante", { p_anunciante_id: selecionado }).then(({ data }) => {
+      if (data) setDestaque(data as unknown as InfoDestaque);
+    });
   }, [selecionado]);
+
+  async function solicitarDestaque() {
+    if (!selecionado) return;
+    setDestaqueLoading(true);
+    const { data } = await supabase.rpc("solicitar_destaque", { p_anunciante_id: selecionado });
+    const res = data as { ok: boolean; erro?: string; mensagem?: string } | null;
+    if (res?.ok) {
+      alert(res.mensagem || "Solicitação registrada!");
+    } else {
+      alert(res?.erro || "Erro ao solicitar destaque");
+    }
+    const { data: d2 } = await supabase.rpc("info_destaque_anunciante", { p_anunciante_id: selecionado });
+    if (d2) setDestaque(d2 as unknown as InfoDestaque);
+    setDestaqueLoading(false);
+  }
+
+  async function renovarDestaque() {
+    if (!selecionado) return;
+    setDestaqueLoading(true);
+    const { data } = await supabase.rpc("renovar_destaque", { p_anunciante_id: selecionado });
+    const res = data as { ok: boolean; erro?: string; mensagem?: string } | null;
+    if (res?.ok) {
+      alert(res.mensagem || "Renovação solicitada!");
+    } else {
+      alert(res?.erro || "Erro ao renovar destaque");
+    }
+    const { data: d2 } = await supabase.rpc("info_destaque_anunciante", { p_anunciante_id: selecionado });
+    if (d2) setDestaque(d2 as unknown as InfoDestaque);
+    setDestaqueLoading(false);
+  }
 
   if (loading) {
     return (
@@ -219,6 +271,83 @@ export default function PainelPage() {
               </div>
             </div>
           </div>
+
+          {/* Destaque no carrossel */}
+          {destaque && (
+            <div className="bg-white rounded-xl border p-5 space-y-4">
+              <h2 className="font-semibold text-gray-900">Destaque no carrossel</h2>
+
+              {destaque.meu_destaque ? (
+                <div className="space-y-3">
+                  <div className={`rounded-lg p-3 text-sm ${
+                    destaque.meu_destaque.status === "ativo"
+                      ? "bg-green-50 text-green-800"
+                      : "bg-amber-50 text-amber-800"
+                  }`}>
+                    {destaque.meu_destaque.status === "ativo" ? (
+                      <>
+                        Seu destaque está ativo até{" "}
+                        <strong>{new Date(destaque.meu_destaque.fim).toLocaleDateString("pt-BR")}</strong>
+                        {destaque.meu_destaque.expirando_em_breve && (
+                          <span className="block mt-1 text-amber-700 font-medium">
+                            Expira em breve! Renove para manter sua visibilidade.
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>Aguardando confirmação de pagamento (reserva por 48h)</>
+                    )}
+                  </div>
+                  {destaque.meu_destaque.status === "ativo" && (
+                    <button
+                      onClick={renovarDestaque}
+                      disabled={destaqueLoading}
+                      className="w-full py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition disabled:opacity-50"
+                    >
+                      {destaqueLoading ? "Processando..." : `Renovar destaque (R$ ${formatarPreco(destaque.preco)})`}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <p>
+                      Apareça no carrossel da página inicial por <strong>30 dias</strong>.
+                    </p>
+                    <p>
+                      {destaque.vagas_livres > 0 ? (
+                        <span className="text-green-700 font-medium">
+                          {destaque.vagas_livres} vaga{destaque.vagas_livres > 1 ? "s" : ""} disponível{destaque.vagas_livres > 1 ? "is" : ""}
+                        </span>
+                      ) : (
+                        <span className="text-red-600 font-medium">
+                          Sem vagas no momento.
+                          {destaque.proxima_vaga && (
+                            <> Próxima vaga em {new Date(destaque.proxima_vaga).toLocaleDateString("pt-BR")}.</>
+                          )}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  {destaque.vagas_livres > 0 && (
+                    <>
+                      <button
+                        onClick={solicitarDestaque}
+                        disabled={destaqueLoading}
+                        className="w-full py-2.5 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 transition disabled:opacity-50"
+                      >
+                        {destaqueLoading ? "Processando..." : `Quero destaque (R$ ${formatarPreco(destaque.preco)})`}
+                      </button>
+                      <div className="text-xs text-gray-400 space-y-1">
+                        <p>Pagamento via Pix. A vaga fica reservada por 48h até a confirmação.</p>
+                        <p>Pix: NaPraça · Chave: 62984507993</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Avaliação */}
           <div className="bg-white rounded-xl border p-5 space-y-2">

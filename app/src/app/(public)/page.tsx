@@ -18,6 +18,8 @@ type Anunciante = {
   comunidade: { nome: string; cidade: string };
 };
 
+type DestaqueItem = Anunciante & { origem: string };
+
 function Estrelas({ nota }: { nota: number }) {
   return (
     <span className="text-sm">
@@ -30,17 +32,19 @@ function Estrelas({ nota }: { nota: number }) {
   );
 }
 
-function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) {
+function CardLoja({ loja, origem }: { loja: Anunciante & { origem?: string }; origem?: string }) {
+  const isDestaque = !!origem;
+  const selo = origem === "pago" ? "Patrocinado" : origem ? "Destaque" : null;
   return (
     <Link
       href={`/loja/${loja.id}`}
       className={`bg-white rounded-xl border hover:shadow-md transition p-5 space-y-3 block relative ${
-        destaque ? "border-amber-300 ring-1 ring-amber-200" : ""
+        isDestaque ? "border-amber-300 ring-1 ring-amber-200" : ""
       }`}
     >
-      {destaque && (
+      {selo && (
         <span className="absolute -top-2.5 left-4 bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
-          Destaque
+          {selo}
         </span>
       )}
       <div className="flex items-start justify-between">
@@ -74,8 +78,8 @@ function CarrosselDestaquesPublic({
   destaques,
   CardLoja,
 }: {
-  destaques: Anunciante[];
-  CardLoja: React.ComponentType<{ loja: Anunciante; destaque?: boolean }>;
+  destaques: DestaqueItem[];
+  CardLoja: React.ComponentType<{ loja: DestaqueItem; origem?: string }>;
 }) {
   const [atual, setAtual] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -122,7 +126,7 @@ function CarrosselDestaquesPublic({
       >
         {destaques.map((loja) => (
           <div key={loja.id} className="snap-center shrink-0 w-full">
-            <CardLoja loja={loja} destaque />
+            <CardLoja loja={loja} origem={loja.origem} />
           </div>
         ))}
       </div>
@@ -145,6 +149,7 @@ function CarrosselDestaquesPublic({
 
 export default function LandingPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
+  const [destaquesList, setDestaquesList] = useState<DestaqueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState("");
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
@@ -155,6 +160,9 @@ export default function LandingPage() {
       if (data) setLojas(data as Anunciante[]);
       setLoading(false);
     });
+    supabase.rpc("destaques_ativos").then(({ data }) => {
+      if (data) setDestaquesList(data as DestaqueItem[]);
+    });
   }, []);
 
   const categorias = useMemo(() => {
@@ -163,10 +171,6 @@ export default function LandingPage() {
     return cats;
   }, [lojas]);
 
-  const destaques = useMemo(
-    () => lojas.filter((l) => l.destaque),
-    [lojas]
-  );
 
   const lojasFiltradas = useMemo(() => {
     let resultado = lojas;
@@ -247,9 +251,9 @@ export default function LandingPage() {
       </section>
 
       {/* Destaques */}
-      {destaques.length > 0 && (
+      {destaquesList.length > 0 && (
         <section className="max-w-3xl mx-auto px-4 pb-8">
-          <CarrosselDestaquesPublic destaques={destaques} CardLoja={CardLoja} />
+          <CarrosselDestaquesPublic destaques={destaquesList} CardLoja={CardLoja} />
         </section>
       )}
 

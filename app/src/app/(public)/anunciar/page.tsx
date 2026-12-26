@@ -111,6 +111,28 @@ export default function AnunciarPage() {
         </div>
       </section>
 
+      <section className="max-w-2xl mx-auto px-4 pb-12">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">DESTAQUE</span>
+            <span className="font-semibold text-gray-900">Apareça no carrossel da página inicial</span>
+          </div>
+          <p className="text-sm text-gray-600">
+            Seu negócio aparece em destaque no carrossel da página principal por <strong>30 dias</strong>.
+            Mais visibilidade para atrair novos clientes.
+          </p>
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-gray-900">R$ 150</span>
+            <span className="text-sm text-gray-500">/ 30 dias</span>
+          </div>
+          <ul className="text-sm text-gray-600 space-y-1">
+            <li className="flex gap-2"><span className="text-amber-600">★</span> Selo &quot;Patrocinado&quot; no carrossel</li>
+            <li className="flex gap-2"><span className="text-amber-600">★</span> Rotação aleatória entre até 5 anunciantes</li>
+            <li className="flex gap-2"><span className="text-amber-600">★</span> Pagamento via Pix, confirmação em até 48h</li>
+          </ul>
+        </div>
+      </section>
+
       <section className="max-w-2xl mx-auto px-4 pb-16 text-center">
         <Link
           href="/anunciar/cadastro"

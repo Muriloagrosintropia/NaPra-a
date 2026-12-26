@@ -15,6 +15,8 @@ type Anunciante = {
   destaque: boolean;
 };
 
+type DestaqueItem = Anunciante & { origem: string };
+
 function Estrelas({ nota }: { nota: number }) {
   return (
     <span className="text-sm">
@@ -31,8 +33,8 @@ function CarrosselDestaques({
   destaques,
   CardLoja,
 }: {
-  destaques: Anunciante[];
-  CardLoja: React.ComponentType<{ loja: Anunciante; destaque?: boolean }>;
+  destaques: DestaqueItem[];
+  CardLoja: React.ComponentType<{ loja: DestaqueItem; origem?: string }>;
 }) {
   const [atual, setAtual] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -79,7 +81,7 @@ function CarrosselDestaques({
       >
         {destaques.map((loja) => (
           <div key={loja.id} className="snap-center shrink-0 w-full">
-            <CardLoja loja={loja} destaque />
+            <CardLoja loja={loja} origem={loja.origem} />
           </div>
         ))}
       </div>
@@ -102,6 +104,7 @@ function CarrosselDestaques({
 
 export default function LojasPage() {
   const [lojas, setLojas] = useState<Anunciante[]>([]);
+  const [destaquesList, setDestaquesList] = useState<DestaqueItem[]>([]);
   const [busca, setBusca] = useState("");
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const supabase = createClient();
@@ -109,6 +112,9 @@ export default function LojasPage() {
   useEffect(() => {
     supabase.rpc("listar_anunciantes").then(({ data }) => {
       if (data) setLojas(data as Anunciante[]);
+    });
+    supabase.rpc("destaques_ativos").then(({ data }) => {
+      if (data) setDestaquesList(data as DestaqueItem[]);
     });
   }, []);
 
@@ -118,10 +124,6 @@ export default function LojasPage() {
     return cats;
   }, [lojas]);
 
-  const destaques = useMemo(
-    () => lojas.filter((l) => l.destaque),
-    [lojas]
-  );
 
   const lojasFiltradas = useMemo(() => {
     let resultado = lojas;
@@ -140,19 +142,16 @@ export default function LojasPage() {
     return resultado;
   }, [lojas, categoriaAtiva, busca]);
 
-  function CardLoja({ loja, destaque }: { loja: Anunciante; destaque?: boolean }) {
+  function CardLojaDestaque({ loja, origem }: { loja: DestaqueItem; origem?: string }) {
+    const selo = origem === "pago" ? "Patrocinado" : "Destaque";
     return (
       <Link
         href={`/loja/${loja.id}`}
-        className={`bg-white rounded-xl border p-4 space-y-3 block hover:shadow-md transition relative ${
-          destaque ? "border-amber-300 ring-1 ring-amber-200" : ""
-        }`}
+        className="bg-white rounded-xl border border-amber-300 ring-1 ring-amber-200 p-4 space-y-3 block hover:shadow-md transition relative"
       >
-        {destaque && (
-          <span className="absolute -top-2.5 left-4 bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
-            Destaque
-          </span>
-        )}
+        <span className="absolute -top-2.5 left-4 bg-amber-400 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+          {selo}
+        </span>
         <div className="flex items-start justify-between">
           <div className="space-y-0.5">
             <p className="font-semibold text-gray-900">{loja.nome}</p>
@@ -199,8 +198,8 @@ export default function LojasPage() {
       </div>
 
       {/* Destaques — carrossel */}
-      {destaques.length > 0 && !categoriaAtiva && (
-        <CarrosselDestaques destaques={destaques} CardLoja={CardLoja} />
+      {destaquesList.length > 0 && !categoriaAtiva && (
+        <CarrosselDestaques destaques={destaquesList} CardLoja={CardLojaDestaque} />
       )}
 
       {/* Filtro de categorias */}
@@ -237,7 +236,35 @@ export default function LojasPage() {
       ) : (
         <div className="space-y-3">
           {lojasFiltradas.map((loja) => (
-            <CardLoja key={loja.id} loja={loja} />
+            <Link
+              key={loja.id}
+              href={`/loja/${loja.id}`}
+              className="bg-white rounded-xl border p-4 space-y-3 block hover:shadow-md transition"
+            >
+              <div className="flex items-start justify-between">
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-gray-900">{loja.nome}</p>
+                  <p className="text-sm text-gray-500">{loja.categoria}</p>
+                </div>
+                <span className="bg-green-100 text-green-800 text-sm font-bold px-3 py-1 rounded-full shrink-0">
+                  Até {loja.max_desconto}%
+                </span>
+              </div>
+              {loja.descricao && (
+                <p className="text-sm text-gray-600 line-clamp-2">{loja.descricao}</p>
+              )}
+              <div className="flex items-center gap-2 text-sm text-gray-500">
+                {loja.total_avaliacoes > 0 ? (
+                  <>
+                    <Estrelas nota={loja.nota_media} />
+                    <span>{loja.nota_media}</span>
+                    <span className="text-gray-400">({loja.total_avaliacoes})</span>
+                  </>
+                ) : (
+                  <span className="text-gray-400">Sem avaliações ainda</span>
+                )}
+              </div>
+            </Link>
           ))}
         </div>
       )}
